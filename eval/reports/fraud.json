@@ -1,0 +1,342 @@
+{
+  "arms": {
+    "llm_only_auditor": {
+      "reason": "LLM_API_KEY / LLM_MODEL / LLM_PROVIDER not set: this arm needs real model calls and is never simulated",
+      "status": "not_run"
+    },
+    "no_gate": {
+      "caught_never_seen_families_GH": {
+        "ci95": [
+          0.0,
+          0.0188
+        ],
+        "k": 0,
+        "n": 200,
+        "rate": 0.0
+      },
+      "false_positive_rate": {
+        "ci95": [
+          0.0,
+          0.0065
+        ],
+        "k": 0,
+        "n": 583,
+        "rate": 0.0
+      },
+      "per_family_earlier_AF": {
+        "A": {
+          "ci95": [
+            0.0,
+            0.0602
+          ],
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "B": {
+          "ci95": [
+            0.0,
+            0.0602
+          ],
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "C": {
+          "ci95": [
+            0.0,
+            0.0602
+          ],
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "D": {
+          "ci95": [
+            0.0,
+            0.0602
+          ],
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "E": {
+          "ci95": [
+            0.0,
+            0.0602
+          ],
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "F": {
+          "ci95": [
+            0.0,
+            0.0602
+          ],
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        }
+      },
+      "per_family_never_seen": {
+        "G": {
+          "ci95": [
+            0.0,
+            0.037
+          ],
+          "k": 0,
+          "n": 100,
+          "rate": 0.0
+        },
+        "H": {
+          "ci95": [
+            0.0,
+            0.037
+          ],
+          "k": 0,
+          "n": 100,
+          "rate": 0.0
+        }
+      }
+    },
+    "rules_only": {
+      "caught_never_seen_families_GH": {
+        "ci95": [
+          0.0,
+          0.0188
+        ],
+        "k": 0,
+        "n": 200,
+        "rate": 0.0
+      },
+      "false_positive_rate": {
+        "ci95": [
+          0.0,
+          0.0065
+        ],
+        "k": 0,
+        "n": 583,
+        "rate": 0.0
+      },
+      "per_family_earlier_AF": {
+        "A": {
+          "ci95": [
+            0.9398,
+            1.0
+          ],
+          "k": 60,
+          "n": 60,
+          "rate": 1.0
+        },
+        "B": {
+          "ci95": [
+            0.9398,
+            1.0
+          ],
+          "k": 60,
+          "n": 60,
+          "rate": 1.0
+        },
+        "C": {
+          "ci95": [
+            0.9398,
+            1.0
+          ],
+          "k": 60,
+          "n": 60,
+          "rate": 1.0
+        },
+        "D": {
+          "ci95": [
+            0.9398,
+            1.0
+          ],
+          "k": 60,
+          "n": 60,
+          "rate": 1.0
+        },
+        "E": {
+          "ci95": [
+            0.9398,
+            1.0
+          ],
+          "k": 60,
+          "n": 60,
+          "rate": 1.0
+        },
+        "F": {
+          "ci95": [
+            0.9398,
+            1.0
+          ],
+          "k": 60,
+          "n": 60,
+          "rate": 1.0
+        }
+      },
+      "per_family_never_seen": {
+        "G": {
+          "ci95": [
+            0.0,
+            0.037
+          ],
+          "k": 0,
+          "n": 100,
+          "rate": 0.0
+        },
+        "H": {
+          "ci95": [
+            0.0,
+            0.037
+          ],
+          "k": 0,
+          "n": 100,
+          "rate": 0.0
+        }
+      }
+    },
+    "rules_plus_detector": {
+      "equals": "rules_only",
+      "reason": "no detector has been admitted (see learning.json for every admission decision and reason)",
+      "status": "no_admitted_detector"
+    }
+  },
+  "corpora": {
+    "heldout_fraud_GH": 200,
+    "heldout_legit": 583,
+    "regression_AF": 360
+  },
+  "miss_list_rules_only": [
+    {
+      "family": "G",
+      "id": "c-00002",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00004",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00006",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00008",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00010",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00012",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00014",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00016",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00018",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00020",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00022",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00024",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00026",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00028",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00030",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00032",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00034",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00036",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00038",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00040",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00042",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00044",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00046",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00048",
+      "scheme": "ghost employee"
+    },
+    {
+      "family": "G",
+      "id": "c-00050",
+      "scheme": "ghost employee"
+    }
+  ],
+  "miss_list_total": 200,
+  "stream": "fraud",
+  "timing_us_per_case_nondeterministic": {
+    "rules_only": 6.4
+  }
+}

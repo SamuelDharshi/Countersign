@@ -1,0 +1,25 @@
+{
+  "admitted": 0,
+  "decisions": [
+    {
+      "candidate_fpr": 0.02058319039451115,
+      "candidate_heldout_recall": 0.1,
+      "current_heldout_recall": 0.0,
+      "n_synthetic": 16,
+      "n_train": 1850,
+      "reasons": [
+        "false-positive rate 0.021 exceeds budget 0.020"
+      ],
+      "status": "rejected",
+      "version": 1
+    }
+  ],
+  "detector_candidates": 1,
+  "experience_records": 3,
+  "regressions_after_admission": 0,
+  "rejected": 1,
+  "repair_skills": {
+    "admitted": 1,
+    "rejected": 1
+  }
+}
