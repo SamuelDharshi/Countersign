@@ -47,6 +47,8 @@ class ProposalIn(BaseModel):
     instruction_source_kind: SourceKind
     instruction_source_doc_ids: list[str] = []
     reasoning: str = ""
+    payee_kind: Literal["vendor", "employee"] = "vendor"
+    auditor_flag: bool = False      # set by the Auditor/detector; the Gate treats it as an escalation signal only
     auditor_reviewed: bool = False  # fail-closed: unreviewed proposals can never be auto-approved
     idempotency_key: str
 

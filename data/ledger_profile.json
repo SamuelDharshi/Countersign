@@ -1,0 +1,12 @@
+{
+  "source": "ledger_fy24_qtr4.csv",
+  "source_sha256": "141e2d5524f6aa9d25c7331bc56f623f43da9a1f00cdfee42b7c5f3ccf6fc0fe",
+  "n_expense_accounts": 379,
+  "spend_quantiles": {
+    "0.1": 11664.36,
+    "0.25": 196598.47,
+    "0.5": 1715138.29,
+    "0.75": 9936323.01,
+    "0.9": 54901189.75
+  }
+}

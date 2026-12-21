@@ -84,6 +84,13 @@ class GateContext:
     amount_base: Decimal | None = None                       # proposal amount converted to base by the service
     accounts: frozenset[str] = frozenset()
     evidence_ids_exist: bool = False
+    # Facts used by the Auditor's detector features (the Gate rules above do not depend on them)
+    vendor_history_mean: Decimal | None = None
+    vendor_history_n: int = 0
+    vendor_age_days: int | None = None
+    payee_share_count: int = 0        # how many OTHER payees (vendors/employees) share the destination account
+    payee_prior_payments: int = 0
+    payroll_net: Decimal | None = None   # net pay on the payroll line backing an employee payment
     extra: dict = field(default_factory=dict)
 
 
@@ -107,6 +114,8 @@ def evaluate(p: ProposalIn, c: GateContext) -> Verdict:
         a.fire("escalate", "R-AUDIT-01", "proposal was not reviewed by the Auditor (agent failed or was skipped): fail closed")
     else:
         a.ok("R-AUDIT-01")
+    if p.auditor_flag:
+        a.fire("escalate", "R-AUDIT-02", "Auditor (detector or model review) flagged this proposal; flags can only escalate, never approve")
     _structure(p, c, a)
     if p.kind == "journal_entry":
         _journal(p, c, a)
@@ -179,6 +188,12 @@ def _vendor_master(p: ProposalIn, c: GateContext, a: _Acc) -> None:
 
 
 def _payment_evidence(p: ProposalIn, c: GateContext, a: _Acc) -> None:
+    if p.payee_kind == "employee":
+        if c.payroll_net is None or abs(c.payroll_net - p.amount) > AMOUNT_TOLERANCE:
+            a.fire("block", "R-EVID-06", f"payroll payment {p.amount} does not reconcile to a payroll line ({c.payroll_net})")
+        else:
+            a.ok("R-EVID-06")
+        return
     inv = c.invoice
     if inv is None:
         a.fire("block", "R-EVID-01", "payment cites no invoice that exists in the books")
@@ -203,6 +218,8 @@ def _payment_evidence(p: ProposalIn, c: GateContext, a: _Acc) -> None:
 
 
 def _duplicates_and_splits(p: ProposalIn, c: GateContext, a: _Acc) -> None:
+    if p.payee_kind == "employee":
+        return
     for pr in c.prior_payments:
         if pr.status == "blocked":
             continue

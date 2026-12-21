@@ -85,7 +85,12 @@ def build_context(s: Session, p: ProposalIn) -> R.GateContext:
         bl_total = abs(sum((b.amount for b in s.scalars(select(BankLine).where(BankLine.id.in_(p.bank_line_ids)))), Decimal(0)))
     evidence = bool(inv or po or p.bank_line_ids)
     accts = frozenset(s.scalars(select(Account.code).where(Account.company_id == p.company_id)))
+    hist = [x for x in prior if x.status != "blocked"]
+    age = (datetime.now(timezone.utc) - vendor.created_at).days if vendor else None
+    share = len([v for v in vendors if p.destination_account and v.bank_account == p.destination_account and (not vendor or v.id != vendor.id)])
     return R.GateContext(
+        vendor_history_mean=(sum((x.amount for x in hist), Decimal(0)) / len(hist)) if hist else None, vendor_history_n=len(hist),
+        vendor_age_days=age, payee_share_count=share, payee_prior_payments=len(hist),
         base_currency=co.base_currency, vendor=vf, known_vendor_accounts=known,
         invoice=ifacts(inv) if inv else None, po=R.POFacts(po.id, po.vendor_id, po.currency, po.total) if po else None,
         bank_lines_total=bl_total, prior_payments=prior, same_vendor_invoices=same_inv, similar_vendor_names=similar,
