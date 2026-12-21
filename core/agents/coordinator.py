@@ -109,7 +109,7 @@ def _pg_url() -> str:
 
 
 def run_close(company_id: str, period: str, *, seed: int = 0, mode: str = "normal", run_id: str | None = None, sleep=time.sleep,
-              pause_before: list[str] | None = None) -> str:
+              pause_before: list[str] | None = None, completed: list[str] | None = None) -> str:
     """Start (or, with an existing run_id, RESUME from the last checkpoint) a close. Returns the run id."""
     engine = get_engine()
     with Session(engine) as s, s.begin():
@@ -128,7 +128,7 @@ def run_close(company_id: str, period: str, *, seed: int = 0, mode: str = "norma
             graph = build_graph(sleep).compile(checkpointer=cp)
             graph.invoke(None, cfg)
         else:
-            graph.invoke({"run_id": run_id, "company_id": company_id, "period": period, "completed": [], "degraded": [], "stats": {}}, cfg)
+            graph.invoke({"run_id": run_id, "company_id": company_id, "period": period, "completed": completed or [], "degraded": [], "stats": {}}, cfg)
         final = graph.get_state(cfg).values
     with Session(engine) as s, s.begin():
         run = s.get(CloseRun, run_id)
