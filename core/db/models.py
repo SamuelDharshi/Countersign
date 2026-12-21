@@ -408,3 +408,17 @@ class Membership(Base):
     role: Mapped[str] = mapped_column(String(12))  # controller | clerk | auditor | viewer
     __table_args__ = (UniqueConstraint("user_id", "company_id"),
                       CheckConstraint("role in ('controller','clerk','auditor','viewer')", name="ck_memberships_role"))
+
+
+class FeedSnapshot(Base):
+    """A parsed snapshot of a feed. 'good' snapshots are what the close is served; drifted ones are quarantined, never served."""
+    __tablename__ = "feed_snapshots"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    company_id: Mapped[str] = mapped_column(ForeignKey("companies.id"), index=True)
+    source_name: Mapped[str] = mapped_column(String(100), index=True)
+    source_doc_id: Mapped[str | None] = mapped_column(String(32))
+    status: Mapped[str] = mapped_column(String(12))  # good | repaired | quarantined
+    skill_id: Mapped[str | None] = mapped_column(String(32))
+    row_count: Mapped[int] = mapped_column(Integer)
+    rows: Mapped[list] = mapped_column(JsonCol)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

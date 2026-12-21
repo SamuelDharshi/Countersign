@@ -1,0 +1,54 @@
+{
+  "source": "State of Oklahoma general ledger (data.ok.gov via catalog.data.gov)",
+  "landing_page": "https://catalog.data.gov/dataset/general-ledger",
+  "licence": "UNVERIFIED open government data; excerpts are fetched, not redistributed (data/raw is git-ignored)",
+  "note": "Snapshots are the first ~3 MB of each quarterly file (whole lines only), fetched via HTTP Range.",
+  "snapshots": [
+    {
+      "file": "ledger_fy24_qtr2.csv",
+      "url": "https://data.ok.gov/dataset/dd1ecf41-4abc-4886-ab0f-b84d7662d8d4/resource/90e09488-4a3d-4b33-b8e6-85c6358f28ac/download/ledger_fy24_qtr2.csv",
+      "bytes": 2999781,
+      "sha256": "8d922a985bee6342bb72d05bbeca203660e571442b781674a7816d8ffec51529",
+      "header": "AGENCYNBR,AGENCYNAME,LEDGER,FISCAL_YEAR,ACCOUNTING_PERIOD,FUND_CODE,FUNDDESCR,CLASS_FLD,CLASSDESCR,DEPTID,DEPTDESCR,ACCOUNT,ACCTDESCR,OPERATING_UNIT,OPERUNITDESCR,PRODUCT,PRODUCTDESCR,PROGRAM_CODE,PGMDESCR,BUDGET_REF,CHARTFIELD1,CF1DESCR,CHARTFIELD2,CF2DESCR,PROJECT_ID,PROJDESCR,POSTED_TOTAL_AMT,ACTIVITY,ACTVDESCR,RESTYPE,RESDESCR,RCAT,RCATDESCR,RSUBCAT,RSUBCATDESCR,ROWID"
+    },
+    {
+      "file": "ledger_fy24_qtr3.csv",
+      "url": "https://data.ok.gov/dataset/dd1ecf41-4abc-4886-ab0f-b84d7662d8d4/resource/5f09e519-28d7-4d1a-bf99-c55966b78b19/download/ledger_fy24_qtr3.csv",
+      "bytes": 2999578,
+      "sha256": "19b127256d1b462cd3b2d39634a83b37c45399b3c722272e1132d59fa18357fd",
+      "header": "AGENCYNBR,AGENCYNAME,LEDGER,FISCAL_YEAR,ACCOUNTING_PERIOD,FUND_CODE,FUNDDESCR,CLASS_FLD,CLASSDESCR,DEPTID,DEPTDESCR,ACCOUNT,ACCTDESCR,OPERATING_UNIT,OPERUNITDESCR,PRODUCT,PRODUCTDESCR,PROGRAM_CODE,PGMDESCR,BUDGET_REF,CHARTFIELD1,CF1DESCR,CHARTFIELD2,CF2DESCR,PROJECT_ID,PROJDESCR,POSTED_TOTAL_AMT,ACTIVITY,ACTVDESCR,RESTYPE,RESDESCR,RCAT,RCATDESCR,RSUBCAT,RSUBCATDESCR,ROWID"
+    },
+    {
+      "file": "ledger_fy24_qtr4.csv",
+      "url": "https://data.ok.gov/dataset/dd1ecf41-4abc-4886-ab0f-b84d7662d8d4/resource/0c2a7e42-610e-4f1d-826f-f6b267fba68a/download/ledger_fy24_qtr4.csv",
+      "bytes": 2999818,
+      "sha256": "55b00cc252e8965c7bbcdcae390ac258ee49877ca86a63daa048c4e3e4dc51d9",
+      "header": "\"BUSINESS_UNIT\",\"OCP_AGNCY_NAME\",\"LEDGER\",\"FISCAL_YEAR\",\"ACCOUNTING_PERIOD\",\"FUND_CODE\",\"FUNDDESCR\",\"CLASS_FLD\",\"CLASSDESCR\",\"DEPTID\",\"DEPTDESCR\",\"ACCOUNT\",\"ACCTDESCR\",\"OPERATING_UNIT\",\"OPERUNITDESCR\",\"PRODUCT\",\"PRODUCTDESCR\",\"PROGRAM_CODE\",\"PGMDESCR\",\"BUDGET_REF\",\"CHARTFIELD1\",\"CF1DESCR\",\"CHARTFIELD2\",\"CF2DESCR\",\"PROJECT_ID\",\"PROJDESCR\",\"SUM(L.POSTED_TOTAL_AMT)\",\"BUDGET_REF_1\",\"ACTIVITY\",\"ACTVDESCR\",\"RESTYPE\",\"RESDESCR\",\"RCAT\",\"RCATDESCR\",\"RSUBCAT\",\"RSUBCATDESCR\""
+    },
+    {
+      "file": "ledger_fy25_qtr1.csv",
+      "url": "https://data.ok.gov/dataset/dd1ecf41-4abc-4886-ab0f-b84d7662d8d4/resource/a8fa19ca-8265-41bf-a1f9-59c8993d72f8/download/ledger_fy25_qtr1.csv",
+      "bytes": 2999661,
+      "sha256": "2bbf5c930ea59d56e0bf012b2cfd7e464f9b8664589db4e580994ea86332745f",
+      "header": "AGENCYNBR,AGENCYNAME,LEDGER,FISCAL_YEAR,ACCOUNTING_PERIOD,FUND_CODE,FUNDDESCR,CLASS_FLD,CLASSDESCR,DEPTID,DEPTDESCR,ACCOUNT,ACCTDESCR,OPERATING_UNIT,OPERUNITDESCR,PRODUCT,PRODUCTDESCR,PROGRAM_CODE,PGMDESCR,BUDGET_REF,CHARTFIELD1,CF1DESCR,CHARTFIELD2,CF2DESCR,PROJECT_ID,PROJDESCR,POSTED_TOTAL_AMT,ACTIVITY,ACTVDESCR,RESTYPE,RESDESCR,RCAT,RCATDESCR,RSUBCAT,RSUBCATDESCR,ROWID"
+    }
+  ],
+  "events": [
+    {
+      "id": "OKGL-E1",
+      "date": "FY2024Q3->FY2024Q4",
+      "kind": "real_historical",
+      "before": "ledger_fy24_qtr3.csv",
+      "after": "ledger_fy24_qtr4.csv",
+      "change": "rename AGENCYNBR->BUSINESS_UNIT, AGENCYNAME->OCP_AGNCY_NAME, POSTED_TOTAL_AMT->SUM(L.POSTED_TOTAL_AMT); add BUDGET_REF_1; drop ROWID"
+    },
+    {
+      "id": "OKGL-E2",
+      "date": "FY2024Q4->FY2025Q1",
+      "kind": "real_historical",
+      "before": "ledger_fy24_qtr4.csv",
+      "after": "ledger_fy25_qtr1.csv",
+      "change": "reverts to the FY24Q3 layout"
+    }
+  ]
+}
