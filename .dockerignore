@@ -1,0 +1,9 @@
+.venv
+.git
+.pgdata
+data/raw
+data/synthetic
+apps/web/node_modules
+apps/web/.next
+__pycache__
+.env

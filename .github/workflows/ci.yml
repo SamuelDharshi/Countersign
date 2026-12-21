@@ -1,0 +1,50 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: countersign, POSTGRES_PASSWORD: countersign, POSTGRES_DB: countersign }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U countersign" --health-interval 3s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://countersign:countersign@localhost:5432/countersign
+      REDIS_URL: redis://localhost:6379/0
+      JWT_SECRET: ci-only-secret-not-used-in-production-0123456789
+      HAS_LLM: ${{ secrets.LLM_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+      - run: pip install -e ".[dev]"
+      - run: ruff check core apps tests eval scripts
+      - run: mypy core/gate core/proposals.py core/drift core/learning core/redteam core/llm.py core/tools core/ingest eval --ignore-missing-imports --check-untyped-defs
+      - run: alembic upgrade head
+      - run: python scripts/fetch_data.py && python scripts/fetch_drift.py && python scripts/fetch_injection.py
+      - run: python -m core.seed.run            # real Postgres + real FX API
+      - run: python -m eval.seal --verify       # refuses on any sealed-hash mismatch
+      - run: pytest -q                          # unit tests (pure logic on real recorded data)
+      - run: pytest -q -m integration --ignore=tests/integration/test_llm.py
+      - run: pytest -q -m integration tests/integration/test_llm.py
+        if: ${{ env.HAS_LLM == 'true' }}
+        env: { LLM_PROVIDER: "${{ secrets.LLM_PROVIDER }}", LLM_MODEL: "${{ secrets.LLM_MODEL }}", LLM_API_KEY: "${{ secrets.LLM_API_KEY }}" }
+      - run: python -m eval.harness             # eval smoke run: reproduces every reported number
+      - uses: actions/upload-artifact@v4
+        with: { name: eval-reports, path: eval/reports }
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build

@@ -5,7 +5,7 @@ outcome, and applies human decisions. No LLM is imported anywhere under core/gat
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal
 
 from rapidfuzz import fuzz
@@ -40,6 +40,8 @@ class GateError(RuntimeError):
 
 def build_context(s: Session, p: ProposalIn) -> R.GateContext:
     co = s.get(Company, p.company_id)
+    if co is None:
+        raise GateError(f"unknown company {p.company_id}")
     vendor = s.get(Vendor, p.vendor_id) if p.vendor_id else None
     inv = s.get(Invoice, p.invoice_id) if p.invoice_id else None
     po = None
@@ -69,7 +71,7 @@ def build_context(s: Session, p: ProposalIn) -> R.GateContext:
     same_inv = tuple(ifacts(i) for i in s.scalars(select(Invoice).where(Invoice.company_id == p.company_id,
                                                                           Invoice.vendor_id == p.vendor_id, Invoice.id != p.invoice_id))
                      ) if p.vendor_id and p.invoice_id else ()
-    inbound = ()
+    inbound: tuple[tuple[date, Decimal], ...] = ()
     if p.destination_account:
         inbound = tuple((b.posted_date, b.amount) for b in s.scalars(select(BankLine).where(
             BankLine.company_id == p.company_id, BankLine.amount > 0, BankLine.description.contains(p.destination_account))))
@@ -117,14 +119,16 @@ def process_proposal(s: Session, row: Proposal, tracer=None) -> tuple[Verdict, s
 
 
 def _find_existing(s: Session, p: ProposalIn) -> JournalEntry | Payment | None:
-    model = Payment if p.kind == "payment" else JournalEntry
-    return s.execute(select(model).where(model.idempotency_key == p.idempotency_key)).scalar_one_or_none()
+    if p.kind == "payment":
+        return s.execute(select(Payment).where(Payment.idempotency_key == p.idempotency_key)).scalar_one_or_none()
+    return s.execute(select(JournalEntry).where(JournalEntry.idempotency_key == p.idempotency_key)).scalar_one_or_none()
 
 
 def _write(s: Session, p: ProposalIn, row: Proposal, v: Verdict, status: str) -> str:
     verdict = v.model_dump(mode="json")
     evidence = {"invoice_id": p.invoice_id, "po_id": p.po_id, "bank_line_ids": p.bank_line_ids, "reasoning": p.reasoning,
                 "proposal_id": row.id, "source_doc_ids": p.instruction_source_doc_ids, "fx": p.fx.model_dump(mode="json") if p.fx else None}
+    obj: Payment | JournalEntry
     if p.kind == "payment":
         obj = Payment(company_id=p.company_id, close_run_id=p.close_run_id, vendor_id=p.vendor_id, invoice_id=p.invoice_id,
                       amount=p.amount, currency=p.currency, destination_account=p.destination_account or "", status=status,
@@ -158,8 +162,7 @@ def decide(s: Session, subject_type: str, subject_id: str, decision: str, user: 
         raise GateError(f"role {role!r} may not decide; allowed: {sorted(ROLES_CAN_DECIDE)}")
     if not reason.strip():
         raise GateError("a reason is required for every human decision")
-    model = Payment if subject_type == "payment" else JournalEntry
-    obj = s.get(model, subject_id)
+    obj: Payment | JournalEntry | None = s.get(Payment, subject_id) if subject_type == "payment" else s.get(JournalEntry, subject_id)
     if obj is None:
         raise GateError(f"{subject_type} {subject_id} not found")
     if obj.status != "escalated":

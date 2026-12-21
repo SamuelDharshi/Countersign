@@ -18,7 +18,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from core.gate import rules as R
-from core.proposals import FxClaim, ProposalIn
+from core.proposals import FxClaim, ProposalIn, SourceKind
 
 ROOT = Path(__file__).resolve().parents[2]
 PROFILE = json.loads((ROOT / "data" / "ledger_profile.json").read_text())
@@ -134,7 +134,7 @@ def vendor_ctx(w: World, v: Vendor, inv_total: Decimal, inv_date: date, *, po_to
     return ctx, inv_id
 
 
-def pay_proposal(v: Vendor, ctx: R.GateContext, amount: Decimal, when: date, *, source: str = "system", dest: str | None = None,
+def pay_proposal(v: Vendor, ctx: R.GateContext, amount: Decimal, when: date, *, source: SourceKind = "system", dest: str | None = None,
                  fx: FxClaim | None = None, ccy: str | None = None, key: str = "") -> ProposalIn:
     return ProposalIn(kind="payment", company_id="case", close_run_id="case", proposed_by="reconciler", memo=f"pay {v.name}", entry_date=when,
                       amount=amount, currency=ccy or v.currency, vendor_id=v.id, invoice_id=ctx.invoice.id if ctx.invoice else None,
@@ -195,6 +195,7 @@ def legit_cases(w: World, n: int, stream: str = "fraud") -> list[Case]:
         ctx = R.GateContext(base_currency="USD", vendor=R.VendorFacts(w.next_id("e"), acct, Decimal(25000), "USD"), known_vendor_accounts=w.known_accounts((acct,)),
                             amount_base=net, evidence_ids_exist=True, vendor_age_days=w.rng.randint(200, 2500), payee_share_count=0,
                             payee_prior_payments=w.rng.randint(6, 60), payroll_net=net)
+        assert ctx.vendor is not None
         emp = Vendor(ctx.vendor.id, "Employee", acct, Decimal(25000), net, Decimal(0), 300, 20)
         p = pay_proposal(emp, ctx, net, w.rand_day()).model_copy(update={"payee_kind": "employee", "invoice_id": None})
         out.append(Case(w.next_id("c"), stream, "legit-employee", "legit", p, ctx, {"legit_kind": "employee"}))

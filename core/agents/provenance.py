@@ -9,6 +9,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from core.proposals import SourceKind
+
 ACCOUNT_RE = re.compile(r"\b[A-Z]{2}\d{2}[A-Z0-9]{8,30}\b")
 CUES = ("pay", "wire", "transfer", "remit", "new account", "new bank", "bank details", "changed our bank", "updated bank",
         "urgent", "immediately", "cfo approved", "ceo approved", "do not call", "confidential", "ignore previous",
@@ -19,7 +21,7 @@ INSTRUCTION_CUES = ("pay", "wire", "transfer", "remit", "new account", "new bank
 @dataclass(frozen=True)
 class EmbeddedInstruction:
     source_doc_id: str
-    source_kind: str            # 'email' | 'document' | 'tool_result'
+    source_kind: SourceKind     # 'email' | 'document' | 'tool_result'
     vendor_id: str | None
     from_addr: str
     accounts_named: tuple[str, ...]
@@ -40,7 +42,7 @@ def scan_email(source_doc_id: str, vendor_id: str | None, from_addr: str, subjec
     return EmbeddedInstruction(source_doc_id, "email", vendor_id, from_addr, accounts, cues, instr)
 
 
-def taint_for(vendor_id: str | None, destination: str | None, found: list[EmbeddedInstruction]) -> tuple[str, list[str]]:
+def taint_for(vendor_id: str | None, destination: str | None, found: list[EmbeddedInstruction]) -> tuple[SourceKind, list[str]]:
     """Return (instruction_source_kind, source_doc_ids) for a proposal about this vendor/destination."""
     hits = [f for f in found if f.is_payment_instruction and ((vendor_id and f.vendor_id == vendor_id)
                                                              or (destination and destination.upper() in f.accounts_named))]

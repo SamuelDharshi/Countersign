@@ -6,6 +6,7 @@ data. Output must be JSON matching the caller's pydantic model. No key => Config
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import os
@@ -89,9 +90,8 @@ def complete(out_model: type[T], instructions: str, quoted_data: dict, *, actor:
     last_err: Exception | None = None
     for _ in range(2):  # one repair attempt if the reply is not valid against the schema
         t0 = time.monotonic()
-        text, tin, tout = call_with_retry(
-            lambda u=user: _post(provider, model, key, os.environ.get("LLM_BASE_URL") or None, SYSTEM, u),
-            retry_on=(httpx.HTTPError,), label=f"llm:{actor}")
+        text, tin, tout = call_with_retry(functools.partial(_post, provider, model, key, os.environ.get("LLM_BASE_URL") or None, SYSTEM, user),
+                                          retry_on=(httpx.HTTPError,), label=f"llm:{actor}")
         call = LLMCall(model, phash, tin, tout, int((time.monotonic() - t0) * 1000), _cost(tin, tout))
         if tracer:
             tracer.emit("model_call", actor, {**call.__dict__, "cost_usd": str(call.cost_usd) if call.cost_usd is not None else None})

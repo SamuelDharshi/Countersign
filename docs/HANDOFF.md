@@ -1,0 +1,84 @@
+# Countersign: final handoff report
+
+Metrics are deliberately not typed here. Every number comes from `make eval` → `eval/reports/summary.md` (+ `*.json`); sealed corpus hashes are in `eval/SEALED.md`.
+
+## 1. Environment variables (every variable in `.env.example`)
+| Name | Purpose | Required? | Example | Where to get it | If missing |
+|---|---|---|---|---|---|
+| `DATABASE_URL` | PostgreSQL for ledger, experience, trace | **Required** (API, CLI, tests) | `postgresql+psycopg://user:pass@host:5432/countersign` (`postgres://` is normalised) | `docker compose up db`, `make db-local`, or Neon/Supabase/Render/Railway | Exit 2 at startup: `Missing required environment variable DATABASE_URL (...)` |
+| `REDIS_URL` | Queue + distributed locks | **Required** by the API | `redis://localhost:6379/0` | `docker compose up redis`, Upstash, Redis Cloud, Render Key Value | Missing: named error. Unreachable: `Cannot reach Redis at REDIS_URL: ...` |
+| `JWT_SECRET` | Signs auth tokens | **Required** by the API | 32+ random bytes | `python -c "import secrets;print(secrets.token_urlsafe(32))"` | Named error; docker compose refuses to start |
+| `LLM_PROVIDER` | `anthropic` or `openai` (OpenAI-compatible) | Required for agents | `anthropic` | your choice | Named error when an agent runs; the close reroutes the agent as *degraded* and the Gate fails closed |
+| `LLM_MODEL` | Pinned model id (temperature 0) | Required for agents | `claude-sonnet-5-5` | provider model list | same |
+| `LLM_API_KEY` | Provider key | Required for agents | `sk-...` | console.anthropic.com or platform.openai.com | same |
+| `LLM_BASE_URL` | OpenAI-compatible endpoint | Optional | `https://host/v1` | your provider | Provider default |
+| `LLM_PRICE_IN_PER_MTOK`, `LLM_PRICE_OUT_PER_MTOK` | USD per million tokens, for cost-per-close | Optional | from the pricing page | provider pricing page | Cost is `null` and the dashboard says so (never estimated) |
+| `FX_API_BASE` | FX API | Optional | `https://api.frankfurter.dev/v1` | no key needed | Default above |
+| `TESSERACT_CMD` | Path to the tesseract binary | Optional (scanned PDFs only) | `C:\Program Files\Tesseract-OCR\tesseract.exe` | UB-Mannheim build / `apt install tesseract-ocr` | Scanned PDFs raise `OCRUnavailable` with install steps; text-layer PDFs are unaffected |
+| `SYNTH_SERVICE_URL`, `SYNTH_SERVICE_KEY` | External synthetic-case service | Optional | URL + bearer token | an external service implementing the contract in `core/learning/synth.py` | The local seeded expander is used |
+| `CREATE_USER_PASSWORD` | Password for `apps.api.cli create-user` | Needed only to create users (min 10 chars) | n/a | you choose | CLI refuses; there are no default credentials |
+| `API_URL` | Web → API target (Next.js rewrite) | Web build/runtime | `http://localhost:8000` | your API's URL | Defaults to localhost |
+| `E2E_BASE_URL`, `E2E_EMAIL`, `E2E_PASSWORD` | Playwright target + a seeded user | Only for the e2e test | n/a | your running stack | Playwright config fails fast naming the variable |
+
+Exact error strings per variable: [NEEDS.md](NEEDS.md).
+
+## 2. Accounts and API keys to create
+Free-tier limits change often; **verify on each provider's page** before relying on them.
+* **LLM provider** (required for agents): Anthropic Console (https://console.anthropic.com) or any OpenAI-compatible provider. Paid usage. A full close makes many calls, so set a spend cap.
+* **FX API**: Frankfurter has no key (public ECB rates). Nothing to create.
+* **Hosting**: Render (a `render.yaml` blueprint is included) or any Docker host. Needs a web service, a private/web API service, Postgres and Redis (Key Value). Check Render's current free-instance limits (free instances sleep and free Postgres has an expiry).
+* **Database**: Neon / Supabase / Render Postgres (free tiers exist; check storage and expiry limits). Must be real PostgreSQL ≥ 14 (the trace store uses a trigger; LangGraph uses its Postgres checkpointer).
+* **Redis**: Upstash or Redis Cloud free tier, or Render Key Value.
+* **OCR/email**: nothing hosted. Tesseract is a local binary (installed in the API Docker image); email is parsed from `.eml` files, not a mailbox connection.
+* Optional: GitHub (CI is in `.github/workflows/ci.yml`).
+
+## 3. Datasets to download (scripts do it; target folders are git-ignored)
+| Dataset | Link | Licence | Folder / command |
+|---|---|---|---|
+| Oklahoma general ledger, FY24 Q4 (the sample ledger) | https://catalog.data.gov/dataset/general-ledger | **Unverified; check the landing page** | `python scripts/fetch_data.py` → `data/raw/ok_gl/` |
+| Oklahoma GL excerpts FY24Q2–FY25Q1 (real historical format change) | same | same | `python scripts/fetch_drift.py` → `data/raw/drift/` |
+| deepset/prompt-injections | https://huggingface.co/datasets/deepset/prompt-injections | Apache-2.0 | `python scripts/fetch_injection.py` → `data/raw/injection/` |
+| Synthetic company documents (generated, labelled SYNTHETIC) | n/a | ours | `python -m core.seed.run` → `data/synthetic/seed42/2024-06/` |
+Hashes/URLs: `data/DATASETS.json`. Attribution: [ATTRIBUTION.md](ATTRIBUTION.md).
+
+## 4. Local setup
+Full steps in [SETUP.md](SETUP.md). Short form: `cp .env.example .env` → `docker compose up --build` → `docker compose --profile seed run --rm seed` → create a user with `apps.api.cli create-user` → open http://localhost:3000 → *Demo mode*. Tests: `make test`, `make integration`, `make eval`, `make seal-verify`. Without Docker: `make db-local`, run Redis yourself, then the same commands.
+
+## 5. Deployment steps
+`render.yaml` defines the services; any Docker host works the same way.
+1. **Postgres**: create it, copy its URL into `DATABASE_URL` for the API.
+2. **Redis**: create it, copy into `REDIS_URL` for the API.
+3. **API** (`Dockerfile.api`; runs `alembic upgrade head` then uvicorn): env `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, plus `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` (and optionally price/Tesseract/synth vars). Then run the seed once (`python -m core.seed.run` in a shell on the API service; it needs the datasets fetched first and internet for FX) and `create-user` with `CREATE_USER_PASSWORD`.
+4. **Web** (`apps/web/Dockerfile`, Next.js standalone): env `API_URL` = the API's internal/public URL (read at build for the rewrite; rebuild if it changes).
+5. Open the web URL in a fresh browser and run the Playwright flow with `E2E_*`.
+**I did not deploy anything**: it needs your hosting account, so there is no public URL yet.
+
+## 6. Mocks still active
+**None.** No mock files, fake generators, stub APIs or fallback fakes exist. Missing config fails fast. Things that look like fakes but are not:
+* The drift/fraud/tool attack streams and the synthetic company are *created by this project and labelled*, as your rules allow. The synthetic AP account 201000 is added because the Oklahoma ledger has no liability accounts.
+* `data/fixtures/fx_*.json` are **real recorded Frankfurter responses**, used by pure-logic tests.
+* The coordinator's `sleep=` parameter is an injectable clock for backoff tests, not a service stand-in.
+* Without an LLM key, closes run but mark LLM agents *degraded* and everything escalates (fail closed); that is a real state, not a simulated one.
+
+## 7. Manual steps before submission (deadline 31 Dec 2026, 8:45 PM IST)
+1. Provide the keys above; deploy; seed; create users.
+2. Confirm the Oklahoma ledger licence and the other items marked unverified; fix `docs/ATTRIBUTION.md` if needed.
+3. **Seal and hash-commit the corpora.** The current seals are in `eval/SEALED.md` and committed before any learning run. If you add or regenerate any corpus, add it with `python -m eval.seal` *before* running learning, commit, and never edit existing hashes (`make seal-verify` must pass).
+4. Run with a real LLM: `make integration` (LLM, Redis, OCR tests), then `make eval` for the full set, including LLM baselines (currently `not_run`), then commit the new `eval/reports/*`. Quote numbers only from them.
+5. Run `python -m core.learning.pipeline` with the real expander/service of your choice; the admission outcome (admit or reject, with reasons) is logged either way.
+6. Run the Playwright e2e against the deployed stack.
+7. Record the demo (Demo mode: attack email → Gate escalation → human queue → audit trail → replay).
+8. Test in a fresh browser/profile with a fresh login. Build the Docker images once (`docker compose build`): they have not been built here.
+
+## 8. Known gaps and risks
+* **Not exercised for real here:** the LLM agents and LLM-dependent eval arms (no key), Redis-backed paths and the API's startup (no Redis installed), Tesseract OCR, Docker images/compose, the Playwright e2e, any deployment. Their tests exist and fail with the exact message until the dependency exists.
+* **Results are not flattering in places, and are reported as is** (see `eval/reports/summary.md`): the held-out fraud families G (ghost employee) and H (collusive overbilling) are not covered by any Gate rule; no learned detector has been admitted so far (the candidate failed the false-positive budget); one subtle ×10 drift case is missed. I looked at sealed numbers twice and then stopped tuning, to avoid leaking the held-out set into the design; a single principled change (calibration on a learning-corpus validation split) was made.
+* The "fully fooled agent" tool-attack arms model the attacker's ideal outcome; they test the Gate, not an LLM's own resistance (LLM arms are `not_run`).
+* Real historical drift: only one real format change (and its revert) was found; other drift events are injected and labelled.
+* Static typing: mypy covers gate, proposals, drift, learning, redteam, llm, tools, ingest, eval; `core/agents` and `apps/api` still have ORM Optional typing errors (≈34).
+* Failed parses roll back and raise; there is no "failed documents" inbox.
+* Long-lived databases: the demo and tests create fresh invoices when none remain unpaid, so repeated runs add rows.
+* The Adaption Labs/"Invent a Dataset" API is unverified; only a pluggable HTTP contract exists. The accounting connector is Xero manual-journal CSV only (no OAuth connectors).
+* Licence of the Oklahoma ledger is unverified; raw data is not redistributed.
+* This is a sandbox: no real money, no bank connections; payments carry a DB `CHECK (sandbox)`.
+* The synthetic company is not real-world validation; rule thresholds were set from the typologies, not tuned on real losses.

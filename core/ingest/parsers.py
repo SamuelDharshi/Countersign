@@ -100,11 +100,17 @@ def parse_bank_csv(data: bytes, *, default_currency: str, bank_account: str = ""
     cur_col = next((a for a in ("currency", "ccy") if a in hdr), None)
     ref_col = next((a for a in ("reference", "ref", "payment reference") if a in hdr), None)
     id_col = next((a for a in ("transaction id", "id", "fitid") if a in hdr), None)
-    out, problems, seen = [], [], {}
+    out: list[BankRecord] = []
+    problems: list[str] = []
+    seen: dict[tuple, int] = {}
     for i, r in enumerate(rows, start=2):
         try:
             d = _date(r[m["date"]])
-            amt = _dec(r[has_amount]) if has_amount else (_dec(r[cre] or "0") - _dec(r[deb] or "0"))
+            if has_amount:
+                amt = _dec(r[has_amount])
+            else:
+                assert cre is not None and deb is not None
+                amt = _dec(r[cre] or "0") - _dec(r[deb] or "0")
             cur = (r[cur_col] if cur_col and r[cur_col] else default_currency).upper()
             desc = r[m["description"]]
             k = (d, desc, amt, cur)
@@ -125,7 +131,8 @@ def parse_bank_ofx(data: bytes, *, default_currency: str) -> list[BankRecord]:
         ofx = OfxParser.parse(io.BytesIO(data))
     except Exception as e:  # ofxparse raises assorted exception types
         raise ParseError("bank_ofx", [f"cannot parse OFX: {e}"]) from e
-    out, seen = [], {}
+    out: list[BankRecord] = []
+    seen: dict[tuple, int] = {}
     for acct in ofx.accounts:
         cur = (getattr(acct.statement, "currency", None) or default_currency).upper()
         for t in acct.statement.transactions:
@@ -267,7 +274,7 @@ def parse_eml(data: bytes) -> EmailRecord:
 
 def attachment_bytes(data: bytes) -> list[tuple[str, bytes]]:
     msg = BytesParser(policy=policy.default).parsebytes(data)
-    return [(p.get_filename() or "attachment", p.get_payload(decode=True) or b"") for p in msg.iter_attachments()]
+    return [(p.get_filename() or "attachment", bytes(p.get_payload(decode=True) or b"")) for p in msg.iter_attachments()]  # type: ignore[arg-type]
 
 
 # ---------------------------------------------------------------- invoice PDF (text layer, else OCR)
@@ -324,7 +331,7 @@ def parse_invoice_pdf(data: bytes) -> InvoiceRecord:
     for k, pat in _PATTERNS.items():
         m = re.search(pat, text, re.IGNORECASE | re.MULTILINE)
         if m:
-            found[k] = m.group(m.lastindex).strip()
+            found[k] = m.group(m.lastindex or 0).strip()
             if k == "total":
                 found["total_cur"] = (m.group(1) or "").strip()
     required = ("vendor", "invoice_number", "invoice_date", "total")

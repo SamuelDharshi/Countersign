@@ -112,7 +112,12 @@ def fx_api_base() -> str:
 
 
 def database_url() -> str:
-    return require("DATABASE_URL")
+    """Hosts such as Render/Heroku hand out postgres:// or postgresql://; SQLAlchemy needs the psycopg (v3) driver name."""
+    url = require("DATABASE_URL")
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
 
 
 load_dotenv()

@@ -19,7 +19,7 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 110
 [tool.setuptools.packages.find]
-include = ["core*", "apps*"]
+include = ["core*", "apps*", "eval*"]
 [tool.ruff.lint]
 select = ["E", "F", "B", "I"]
 ignore = ["E501", "B008", "E701", "E702"]

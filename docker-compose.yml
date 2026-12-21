@@ -1,0 +1,35 @@
+# docker compose up --build   (copy .env.example to .env first; required variables fail fast with a clear message)
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: countersign, POSTGRES_PASSWORD: countersign, POSTGRES_DB: countersign }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U countersign"], interval: 3s, retries: 20 }
+    volumes: [dbdata:/var/lib/postgresql/data]
+    ports: ["5432:5432"]
+  redis:
+    image: redis:7
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 3s, retries: 20 }
+    ports: ["6379:6379"]
+  api:
+    build: { context: ., dockerfile: Dockerfile.api }
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: postgresql+psycopg://countersign:countersign@db:5432/countersign
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET is required - generate one with: python -c 'import secrets;print(secrets.token_urlsafe(32))' (see docs/NEEDS.md)}"
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+    ports: ["8000:8000"]
+  web:
+    build: { context: ./apps/web, args: { API_URL: "http://api:8000" } }
+    depends_on: [api]
+    ports: ["3000:3000"]
+  seed:   # one-shot: docker compose --profile seed run --rm seed
+    profiles: ["seed"]
+    build: { context: ., dockerfile: Dockerfile.api }
+    depends_on: { db: { condition: service_healthy } }
+    environment: { DATABASE_URL: "postgresql+psycopg://countersign:countersign@db:5432/countersign", REDIS_URL: "redis://redis:6379/0", JWT_SECRET: "${JWT_SECRET:-seed-only}" }
+    command: ["sh", "-c", "python scripts/fetch_data.py && python scripts/fetch_drift.py && python scripts/fetch_injection.py && alembic upgrade head && python -m core.seed.run"]
+volumes: { dbdata: {} }

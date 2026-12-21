@@ -92,6 +92,8 @@ def ingest_feed(s: Session, company_id: str, source: str, rows: list[dict], sour
 def admit_skill(s: Session, source: str, program: dsl.Program, rows_sample: list[dict], held_out: list[list[dict]], provenance: dict) -> tuple[bool, list[str], Skill | None]:
     """Deterministic admission of a repair skill: verified on held-out snapshots, and must not conflict with an admitted skill."""
     contract = active_contract(s, source)
+    if contract is None:
+        raise RuntimeError(f"no admitted contract for source {source!r}")
     fp = fingerprint(rows_sample)
     res = verify(program, contract, held_out)
     reasons = list(res.reasons)
