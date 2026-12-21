@@ -84,8 +84,8 @@ def post_decision(cid: str, typ: str, sid: str, b: Decision, p: Principal = Depe
         ap = decide(p.session, typ, sid, b.decision, p.user.email, role, b.reason, b.correction)
     except GateError as e:
         raise HTTPException(409, str(e)) from e
-    if b.decision in ("reject", "correct"):  # FR-10: every correction becomes an experience record
-        experience.record(p.session, obj, typ, "correction", b.decision, b.reason)
+    # FR-10: every human decision on an escalated item is a correction of the system: reject => was bad, approve => over-escalation
+    experience.record(p.session, obj, typ, "correction", {"reject": "fraud", "approve": "legit"}.get(b.decision, "correct"), b.reason)
     return {"approval_id": ap.id, "status": obj.status}
 
 

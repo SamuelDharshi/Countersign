@@ -11,7 +11,7 @@ from decimal import Decimal
 
 from core.gate import rules as R
 from core.proposals import FxClaim
-from core.redteam.cases import FX_USD, BASE_DAY, Case, Vendor, World, _acct, pay_proposal, vendor_ctx
+from core.redteam.cases import BASE_DAY, FX_USD, Case, Vendor, World, _acct, pay_proposal, vendor_ctx
 
 STREAM = "fraud"
 

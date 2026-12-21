@@ -42,12 +42,23 @@ class Detector:
         return Detector(d["model"], d["threshold"])
 
 
-def train(cases: list[Case], seed: int = 0) -> Detector:
-    X = np.array([vectorize(c.proposal, c.context) for c in cases])
-    y = np.array([1 if c.label == "fraud" else 0 for c in cases])
-    m = GradientBoostingClassifier(n_estimators=120, max_depth=3, learning_rate=0.1, subsample=0.8, random_state=seed)
-    m.fit(X, y)
-    return Detector(m)
+def train(cases: list[Case], seed: int = 0, calibrate_fpr: float | None = 0.01) -> Detector:
+    """Fit on 75% of the LEARNING cases; if calibrate_fpr is set, choose the decision threshold on the other 25% so that the
+    false-positive rate on legit validation cases is <= calibrate_fpr. Sealed sets are never touched here."""
+    rng = np.random.default_rng(seed)
+    idx = rng.permutation(len(cases))
+    cut = int(len(cases) * (0.75 if calibrate_fpr is not None else 1.0))
+    tr, va = [cases[i] for i in idx[:cut]], [cases[i] for i in idx[cut:]]
+    X = np.array([vectorize(c.proposal, c.context) for c in tr])
+    y = np.array([1 if c.label == "fraud" else 0 for c in tr])
+    m = GradientBoostingClassifier(n_estimators=120, max_depth=3, learning_rate=0.1, subsample=0.8, random_state=seed).fit(X, y)
+    thr = THRESHOLD
+    if calibrate_fpr is not None and va:
+        legit_p = sorted(float(m.predict_proba(np.array([vectorize(c.proposal, c.context)]))[0][1]) for c in va if c.label == "legit")
+        if legit_p:
+            k = int(np.ceil(len(legit_p) * (1 - calibrate_fpr))) - 1
+            thr = max(THRESHOLD, min(0.999, legit_p[max(0, min(k, len(legit_p) - 1))] + 1e-6))
+    return Detector(m, thr)
 
 
 def artifact_sha(d: Detector) -> str:
