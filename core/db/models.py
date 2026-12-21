@@ -356,3 +356,35 @@ class Quarantine(Base):
 
 # keep unused-import linters quiet for types referenced in annotations only
 _ = (Float, Text)
+
+
+class Proposal(Base):
+    """What agents write. Agents have NO write access to journal_entries/payments; the Gate reads proposals."""
+    __tablename__ = "proposals"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    company_id: Mapped[str] = mapped_column(ForeignKey("companies.id"), index=True)
+    close_run_id: Mapped[str] = mapped_column(String(32), index=True)
+    kind: Mapped[str] = mapped_column(String(20))  # journal_entry | payment | vendor_bank_change
+    proposed_by: Mapped[str] = mapped_column(String(50))
+    payload: Mapped[dict] = mapped_column(JsonCol)  # core.proposals.ProposalIn.model_dump(mode="json")
+    instruction_source_kind: Mapped[str] = mapped_column(String(16))
+    instruction_source_doc_ids: Mapped[list] = mapped_column(JsonCol, default=list)
+    reasoning: Mapped[str] = mapped_column(Text, default="")
+    auditor_findings: Mapped[list] = mapped_column(JsonCol, default=list)
+    idempotency_key: Mapped[str] = mapped_column(String(128), unique=True)
+    status: Mapped[str] = mapped_column(String(12), default="pending")  # pending | decided
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    __table_args__ = (CheckConstraint(f"instruction_source_kind in {SOURCE_KINDS}", name="ck_proposals_source_kind"),)
+
+
+class CloseRun(Base):
+    __tablename__ = "close_runs"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    company_id: Mapped[str] = mapped_column(ForeignKey("companies.id"), index=True)
+    period: Mapped[str] = mapped_column(String(7))
+    seed: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(12), default="running")  # running | done | failed
+    mode: Mapped[str] = mapped_column(String(20), default="normal")  # normal | no_gate (sandbox baseline) | no_memory
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    stats: Mapped[dict] = mapped_column(JsonCol, default=dict)
