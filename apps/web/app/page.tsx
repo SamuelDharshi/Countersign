@@ -1,0 +1,74 @@
+"use client";
+import { useState } from "react";
+import { api } from "@/lib/api";
+import { Badge, Card, Err, Page, useApi, useCompany } from "@/components/ui";
+
+const NODES = ["ingest", "reconcile", "accruals", "variance", "audit", "gate", "report"];
+
+export default function ClosePage() {
+  const cid = useCompany();
+  const closes = useApi<any[]>(cid && `/companies/${cid}/closes`, 3000);
+  const [sel, setSel] = useState<string | null>(null);
+  const run = sel ?? closes.data?.[0]?.id ?? null;
+  const replay = useApi<any>(cid && run ? `/companies/${cid}/closes/${run}/replay` : null, 2000);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [demo, setDemo] = useState<any>(null);
+  const cur = closes.data?.find((c) => c.id === run);
+  const events: any[] = replay.data?.events ?? [];
+  const started = events[0]?.at ? new Date(events[0].at).getTime() : null;
+  const last = events.length ? new Date(events[events.length - 1].at).getTime() : null;
+
+  return (
+    <Page title="Close run">
+      <Err error={closes.error ?? replay.error ?? msg} />
+      <div className="flex flex-wrap gap-2">
+        <button className="rounded bg-black px-3 py-2 text-sm text-white" onClick={() => api(`/companies/${cid}/closes`, { method: "POST", body: JSON.stringify({ period: "2024-06" }) }).then(() => { setMsg(null); closes.reload(); }).catch((e) => setMsg(e.message))}>Start close (2024-06)</button>
+        <button className="rounded border border-black px-3 py-2 text-sm" onClick={() => api(`/companies/${cid}/demo?seed=7`, { method: "POST" }).then(setDemo).catch((e) => setMsg(e.message))}>Demo mode (seed 7)</button>
+      </div>
+      {demo && (
+        <Card title="Demo mode: every step runs real code">
+          <ol className="space-y-2 text-sm">
+            {demo.steps.map((s: any) => (
+              <li key={s.step} className="flex gap-2"><Badge>{s.status}</Badge><div><b>{s.step}</b>: {s.detail}
+                {s.payment_id && <> <a className="underline" href={`/journal/payment/${s.payment_id}`}>Open audit trail</a></>}
+                {s.auditor && <div className="text-zinc-500">Auditor: {s.auditor.status} ({s.auditor.reason})</div>}</div></li>
+            ))}
+          </ol>
+        </Card>
+      )}
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card title="Runs">
+          <ul className="space-y-1 text-sm">
+            {(closes.data ?? []).map((c) => (
+              <li key={c.id}><button className={`w-full rounded px-2 py-1 text-left hover:bg-zinc-100 ${c.id === run ? "bg-zinc-100" : ""}`} onClick={() => setSel(c.id)}>
+                {c.period} · <Badge>{c.status}</Badge> <span className="text-zinc-500">{c.id.slice(0, 6)}</span></button></li>
+            ))}
+            {!closes.data?.length && <li className="text-zinc-500">No closes yet.</li>}
+          </ul>
+        </Card>
+        <div className="space-y-4 md:col-span-2">
+          <Card title="Task graph" right={cur && <span className="text-sm text-zinc-500">elapsed {started && last ? `${((last - started) / 1000).toFixed(1)}s` : "-"} · tokens {replay.data?.tokens ?? 0}</span>}>
+            <div className="flex flex-wrap items-center gap-2">
+              {NODES.map((n, i) => {
+                const st = replay.data?.nodes?.[n];
+                return (
+                  <div key={n} className="flex items-center gap-2">
+                    <div className="rounded-lg border bg-white px-3 py-2 text-center text-sm">
+                      <div className="font-medium">{n}</div><Badge>{st?.status ?? "pending"}</Badge>
+                      {st?.attempts > 1 && <div className="text-xs text-amber-700">attempt {st.attempts}</div>}
+                    </div>
+                    {i < NODES.length - 1 && <span className="text-zinc-300">→</span>}
+                  </div>
+                );
+              })}
+            </div>
+            {cur?.stats?.degraded?.length > 0 && <p className="mt-3 text-sm text-red-700">Rerouted (degraded) agents: {cur.stats.degraded.join(", ")}. The Gate fails closed: unreviewed proposals are escalated, never approved.</p>}
+          </Card>
+          <Card title="Per-node results">
+            <pre className="max-h-64 overflow-auto text-xs">{JSON.stringify(cur?.stats?.nodes ?? {}, null, 1)}</pre>
+          </Card>
+        </div>
+      </div>
+    </Page>
+  );
+}

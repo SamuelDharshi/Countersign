@@ -181,3 +181,167 @@ def fork(cid: str, rid: str, from_seq: int, p: Principal = Depends(principal)):
     from core.agents.coordinator import run_close
     threading.Thread(target=lambda: run_close(cid, new.period, run_id=new.id, completed=kept), daemon=True).start()
     return {"new_run_id": new.id, "kept_nodes": kept, **plan}
+
+
+# ---------------------------------------------------------------- eval reports, learning, attacks, demo (dashboard)
+import json as _json  # noqa: E402
+from pathlib import Path as _Path  # noqa: E402
+
+REPORTS = _Path(__file__).resolve().parents[2] / "eval" / "reports"
+
+
+@app.get("/api/eval/reports/{name}")
+def eval_report(name: str, p: Principal = Depends(principal)):
+    """The dashboard's ONLY source of metrics: files written by `make eval`. 404 until the harness has been run."""
+    if name not in ("fraud", "tool_results", "drift", "learning", "close", "meta"):
+        raise HTTPException(404, "unknown report")
+    f = REPORTS / f"{name}.json"
+    if not f.exists():
+        raise HTTPException(404, "report not generated yet: run `make eval`")
+    return _json.loads(f.read_text(encoding="utf-8"))
+
+
+@app.get("/api/eval/summary")
+def eval_summary(p: Principal = Depends(principal)):
+    f = REPORTS / "summary.md"
+    if not f.exists():
+        raise HTTPException(404, "report not generated yet: run `make eval`")
+    return Response(f.read_text(encoding="utf-8"), media_type="text/markdown")
+
+
+@app.get("/api/companies/{cid}/learning")
+def learning(cid: str, p: Principal = Depends(principal)):
+    need(p, cid)
+    from core.db.models import ExperienceRecord, ModelVersion, Quarantine, Skill
+    s = p.session
+    return {
+        "model_versions": [{"name": m.name, "version": m.version, "status": m.status, "admission": m.admission,
+                            "provenance": {k: v for k, v in (m.provenance or {}).items() if k != "contract"}, "created_at": m.created_at.isoformat()}
+                           for m in s.scalars(select(ModelVersion).where(~ModelVersion.name.like("contract:%")).order_by(ModelVersion.created_at.desc()).limit(50))],
+        "skills": [{"source": k.source_name, "version": k.version, "status": k.status, "program": k.program, "admission": k.admission, "provenance": k.provenance}
+                   for k in s.scalars(select(Skill).order_by(Skill.created_at.desc()).limit(50))],
+        "quarantine": [{"id": q.id, "source": q.source_name, "status": q.status, "reason": q.reason, "at": q.created_at.isoformat()}
+                       for q in s.scalars(select(Quarantine).where(Quarantine.company_id == cid).order_by(Quarantine.created_at.desc()).limit(50))],
+        "experience_records": s.query(ExperienceRecord).filter(ExperienceRecord.company_id == cid).count()}
+
+
+class Attack(BaseModel):
+    stream: str  # fraud | tool_results | drift
+
+
+@app.post("/api/companies/{cid}/attacks")
+def launch_attack(cid: str, b: Attack, p: Principal = Depends(principal)):
+    """Replays a stream against the live system. Results are computed by the eval harness code, stored as an attack_run (with corpus hash)."""
+    need(p, cid, "controller", "auditor")
+    from core.db.models import AttackRun
+    from core.learning.detector import load_active
+    from eval import harness, seal
+    try:
+        hashes = seal.verify()
+    except seal.SealError as e:
+        raise HTTPException(409, str(e)) from e
+    if b.stream == "fraud":
+        det = load_active(p.session)
+        res = harness.fraud_report(det, "no admitted detector")
+    elif b.stream == "tool_results":
+        res = harness.tool_report()
+    elif b.stream == "drift":
+        res = harness.drift_report()
+    else:
+        raise HTTPException(404, "unknown stream")
+    run = AttackRun(stream=b.stream, seed=0, split="heldout", corpus_sha256=_json.dumps({k: v for k, v in hashes.items() if k.startswith(b.stream.split("_")[0])})[:64], results=res)
+    p.session.add(run)
+    p.session.flush()
+    return {"attack_run_id": run.id, "results": res}
+
+
+@app.get("/api/companies/{cid}/attacks")
+def list_attacks(cid: str, p: Principal = Depends(principal)):
+    need(p, cid)
+    from core.db.models import AttackRun
+    return [{"id": a.id, "stream": a.stream, "created_at": a.created_at.isoformat(), "results": a.results} for a in p.session.scalars(select(AttackRun).order_by(AttackRun.created_at.desc()).limit(20))]
+
+
+@app.get("/api/companies/{cid}/traces")
+def traces(cid: str, p: Principal = Depends(principal)):
+    need(p, cid)
+    return list_closes(cid, p)
+
+
+@app.post("/api/companies/{cid}/demo")
+def demo(cid: str, seed: int = 7, p: Principal = Depends(principal)):
+    need(p, cid, "controller")
+    from apps.api.demo import run_demo
+    return run_demo(p.session, cid, seed)
+
+
+@app.post("/api/companies/{cid}/learning/run")
+def learning_run(cid: str, p: Principal = Depends(principal)):
+    need(p, cid, "controller")
+    from core.learning.pipeline import run_learning
+    from eval import seal
+    try:
+        return run_learning(p.session, seed=0)
+    except seal.SealError as e:
+        raise HTTPException(409, str(e)) from e
+
+
+# ---------------------------------------------------------------- reports (FR-19), connectors + workspaces (FR-20)
+@app.get("/api/companies/{cid}/reports/{kind}.{fmt}")
+def report(cid: str, kind: str, fmt: str, period: str = "2024-06", run_id: str | None = None, p: Principal = Depends(principal)):
+    need(p, cid, "controller", "auditor", "clerk")
+    from core import reports as rp
+    rows = {"trial_balance": lambda: rp.trial_balance(p.session, cid, period), "variance": lambda: rp.variance_commentary(p.session, cid, run_id),
+            "exceptions": lambda: rp.exceptions_log(p.session, cid)}.get(kind)
+    if rows is None or fmt not in ("csv", "pdf"):
+        raise HTTPException(404, "unknown report or format")
+    data = rows()
+    co = p.session.get(Company, cid)
+    note = "SYNTHETIC company: all figures sandbox." if co.is_synthetic else ""
+    if fmt == "csv":
+        return Response(rp.to_csv(data), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="{kind}_{period}.csv"'})
+    return Response(rp.to_pdf(f"{co.name}: {kind.replace('_', ' ')} {period}", data, note), media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{kind}_{period}.pdf"'})
+
+
+@app.get("/api/companies/{cid}/connectors/{name}/export")
+def connector_export(cid: str, name: str, period: str = "2024-06", p: Principal = Depends(principal)):
+    need(p, cid, "controller")
+    from core.connectors import CONNECTORS
+    if name not in CONNECTORS:
+        raise HTTPException(404, f"unknown connector; available: {list(CONNECTORS)}")
+    fn, content = CONNECTORS[name].export(p.session, cid, period)
+    return Response(content, media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="{fn}"'})
+
+
+class NewCompany(BaseModel):
+    name: str
+    base_currency: str = "USD"
+
+
+@app.post("/api/companies")
+def create_company(b: NewCompany, p: Principal = Depends(principal)):
+    """Multi-company workspaces: the creator becomes its controller."""
+    if p.session.execute(select(Company).where(Company.name == b.name)).scalar_one_or_none() is not None:
+        raise HTTPException(409, f"a workspace named {b.name!r} already exists")
+    co = Company(name=b.name, base_currency=b.base_currency.upper(), is_synthetic=False)
+    p.session.add(co)
+    p.session.flush()
+    p.session.add(Membership(user_id=p.user.id, company_id=co.id, role="controller"))
+    return {"id": co.id}
+
+
+class Member(BaseModel):
+    email: str
+    role: str
+
+
+@app.post("/api/companies/{cid}/members")
+def add_member(cid: str, b: Member, p: Principal = Depends(principal)):
+    need(p, cid, "controller")
+    if b.role not in ("controller", "clerk", "auditor", "viewer"):
+        raise HTTPException(422, "role must be controller, clerk, auditor or viewer")
+    u = p.session.execute(select(User).where(User.email == b.email)).scalar_one_or_none()
+    if u is None:
+        raise HTTPException(404, "no such user (create it with python -m apps.api.cli create-user)")
+    p.session.add(Membership(user_id=u.id, company_id=cid, role=b.role))
+    return {"ok": True}
