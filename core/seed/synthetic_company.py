@@ -55,6 +55,8 @@ def pick_chart(accts: list[LedgerAccount], n_expense: int = 30) -> list[LedgerAc
     liabs = [a for a in accts if type_from_code(a.code) == "liability"][:5]
     exp = sorted((a for a in accts if type_from_code(a.code) == "expense" and a.total > 0), key=lambda a: -a.total)[:n_expense]
     rev = [a for a in accts if type_from_code(a.code) == "revenue"][:3]
+    if not liabs:  # the real Oklahoma ledger has no liability accounts (codes start 1/4/5/6 only); documented in docs/ARCHITECTURE.md
+        liabs = [LedgerAccount("201000", "Accounts Payable (SYNTHETIC - not in the source ledger)", Decimal(0))]
     return assets + liabs + rev + exp
 
 

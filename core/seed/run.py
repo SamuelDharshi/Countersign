@@ -45,6 +45,11 @@ def main() -> None:
                 s.add(Vendor(company_id=co.id, name=v.name, name_norm=normalize_name(v.name), email_domain=v.email_domain,
                              currency=v.currency, bank_account=v.bank_account, approval_limit=v.approval_limit, source_kind="system"))
             s.flush()
+        have = set(s.scalars(select(Account.code).where(Account.company_id == co.id)))
+        for acc in man["chart"]:
+            if acc.code not in have:
+                s.add(Account(company_id=co.id, code=acc.code, name=acc.name, type=sc.type_from_code(acc.code), source_kind="system"))
+        s.flush()
         order = ["po_orders.csv", "bank_statement.csv", "payroll_run.csv"]
         files = [out / f for f in order] + sorted((out / "invoices").glob("*.pdf"))
         for p in files:
