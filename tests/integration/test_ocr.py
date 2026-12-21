@@ -9,7 +9,6 @@ pytestmark = pytest.mark.integration
 
 
 def test_scanned_invoice_pdf_is_read_by_ocr(syn_dir):
-    from PIL import Image
     import pdfplumber
     src = next((syn_dir / "invoices").glob("*.pdf")).read_bytes()
     truth = P.parse_invoice_pdf(src)

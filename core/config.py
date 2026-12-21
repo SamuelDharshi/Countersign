@@ -65,7 +65,7 @@ REGISTRY: tuple[Requirement, ...] = (
     Requirement(
         "JWT_SECRET", "signing key for API auth tokens and roles",
         "generate: python -c \"import secrets;print(secrets.token_urlsafe(32))\"", "api",
-        "random 32+ bytes", ("API auth, role-based access",), ("tests/integration/test_auth.py",),
+        "random 32+ bytes", ("API auth, role-based access",), ("tests/integration/test_api_hero_attack.py",),
     ),
 )
 
