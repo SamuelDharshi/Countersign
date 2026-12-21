@@ -1,0 +1,8 @@
+{"datasets": [
+  {"name": "State of Oklahoma general ledger, FY2024 Q4",
+   "folder": "ok_gl", "filename": "ledger_fy24_qtr4.csv",
+   "url": "https://data.ok.gov/dataset/dd1ecf41-4abc-4886-ab0f-b84d7662d8d4/resource/0c2a7e42-610e-4f1d-826f-f6b267fba68a/download/ledger_fy24_qtr4.csv",
+   "sha256": "141e2d5524f6aa9d25c7331bc56f623f43da9a1f00cdfee42b7c5f3ccf6fc0fe",
+   "landing_page": "https://catalog.data.gov/dataset/general-ledger",
+   "licence": "UNVERIFIED - published as open government data by the State of Oklahoma; confirm terms on the landing page before redistribution. Not redistributed in this repo (data/raw is git-ignored)."}
+]}
