@@ -144,3 +144,9 @@ def generate_month(root: Path, ledger_path: Path, seed: int, year: int, month: i
             w.writerow([f"E{i:03d}", f"Employee {i} (synthetic)", f"{year}-{month:02d}", g, t, g - t, "USD", f"US00SYNE{i:09d}"])
     return {"company": COMPANY_NAME, "synthetic": True, "seed": seed, "month": f"{year}-{month:02d}", "chart": chart,
             "vendors": vendors}
+
+
+def fresh_invoice_pdf(vendor_name: str, number: str, when: date, total: Decimal, currency: str, bank_account: str, po_number: str) -> bytes:
+    """One synthetic invoice PDF (same layout as generate_month) so demos/tests can introduce a new invoice through the real ingestion path."""
+    return _pdf([f"From: {vendor_name}", f"Invoice No: {number}", f"Invoice Date: {when.isoformat()}", f"Due Date: {(when + timedelta(days=30)).isoformat()}",
+                 f"PO Number: {po_number}", f"Currency: {currency}", f"Bank Account: {bank_account}", f"Total Due: {currency} {total:,.2f}"])

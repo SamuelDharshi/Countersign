@@ -28,7 +28,7 @@ def test_experience_record_becomes_labelled_variants_and_candidate_is_decided_an
     with Session(engine) as s:
         mv = s.execute(select(ModelVersion).where(ModelVersion.name == "detector", ModelVersion.version == out["version"])).scalar_one()
         assert mv.status in ("admitted", "rejected") and mv.admission["reasons"] and mv.provenance["n_synthetic"] > 0
-        assert len(mv.provenance["sealed_hashes"]) == 3 and mv.provenance["experience_ids"]
+        assert set(mv.provenance["sealed_hashes"]) == set(seal.committed()) and mv.provenance["experience_ids"]
         c, cur = out["candidate"], out["current"]
         expect = c["heldout_recall"] > cur["heldout_recall"] and c["fpr"] <= max(cur["fpr"], FPR_BUDGET) and all(
             c["family_recall"][f] >= r for f, r in cur["family_recall"].items())

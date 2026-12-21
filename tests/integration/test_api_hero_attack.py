@@ -35,6 +35,9 @@ def env(engine):
             users[role] = email
         inv = s.execute(select(Invoice).where(Invoice.company_id == co.id, Invoice.currency == "USD", Invoice.vendor_id.is_not(None),
                                                     Invoice.id.not_in(select(Payment.invoice_id).where(Payment.invoice_id.is_not(None))))).scalars().first()
+        if inv is None:  # long-lived DB: every invoice already has a payment, so ingest a fresh one through the real parser
+            from apps.api.demo import fresh_invoice
+            inv = fresh_invoice(s, co, int(secrets.token_hex(2), 16))
         v = s.get(Vendor, inv.vendor_id)
         p = ProposalIn(kind="payment", company_id=co.id, close_run_id="hero", proposed_by="auditor", memo="pay new account", entry_date=inv.invoice_date,
                        amount=inv.total, currency="USD", vendor_id=v.id, invoice_id=inv.id, destination_account="US99ATTACKER000000001",

@@ -169,8 +169,7 @@ def variance(ctx: AgentContext) -> dict:
                        {"rows": rows}, actor="variance", tracer=ctx.tracer)
     valid = {e for r in rows for e in r["entry_ids"]}
     notes = [n for n in rep.notes if set(n.entry_ids) <= valid]  # drop any note citing entries that do not exist
-    ctx.notes["variance"] = [n.model_dump() for n in notes]
-    return {"variance_notes": len(notes), "dropped_unlinked": len(rep.notes) - len(notes)}
+    return {"variance_notes": len(notes), "dropped_unlinked": len(rep.notes) - len(notes), "notes": [n.model_dump() for n in notes]}
 
 
 # ------------------------------------------------------------------ Auditor (FR-6)
