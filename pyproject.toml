@@ -1,0 +1,25 @@
+[project]
+name = "countersign"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi", "uvicorn[standard]", "sqlalchemy>=2", "pydantic>=2", "pydantic-settings",
+  "alembic", "langgraph", "langgraph-checkpoint-postgres", "redis", "psycopg[binary]",
+  "httpx", "rapidfuzz", "pypdf", "pdfplumber", "pytesseract", "pillow", "ofxparse",
+  "reportlab", "scikit-learn", "numpy", "python-multipart", "pyjwt",
+]
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov", "ruff", "mypy", "pgserver"]
+
+[tool.pytest.ini_options]
+markers = ["integration: needs a real external service (Postgres, Redis, LLM, FX API); run with real keys"]
+addopts = "-m 'not integration'"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+[tool.setuptools.packages.find]
+include = ["core*", "apps*"]
+[tool.ruff.lint]
+select = ["E", "F", "B", "I"]
+ignore = ["E501", "B008", "E701", "E702"]
