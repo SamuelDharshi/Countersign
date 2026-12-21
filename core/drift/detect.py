@@ -5,7 +5,7 @@ import statistics
 from dataclasses import dataclass
 from decimal import Decimal
 
-from core.drift.contract import Contract, _blank, is_number
+from core.drift.contract import ISO_DATE, Contract, _blank, is_number
 
 MAGNITUDE_FACTOR = 20.0   # median |x| shifting by more than this factor (either way) is a unit/scale break
 TYPE_FAIL_RATE = 0.02
@@ -42,6 +42,10 @@ def detect(contract: Contract, rows: list[dict]) -> list[Violation]:
                     ratio = statistics.median(nz) / c.median_abs
                     if ratio > MAGNITUDE_FACTOR or ratio < 1 / MAGNITUDE_FACTOR:
                         out.append(Violation("magnitude_shift", c.name, f"median |x| changed by x{ratio:.3g} vs baseline (unit/scale change?)", "break"))
+        if c.type == "date" and nb:
+            bad = sum(not ISO_DATE.match(str(v)) for v in nb) / len(nb)
+            if bad > TYPE_FAIL_RATE:
+                out.append(Violation("type_mismatch", c.name, f"{bad:.0%} of values are not ISO dates (format change?)", "break"))
         if c.enum and nb:
             unknown = sorted({str(v) for v in nb} - set(c.enum))
             if unknown:

@@ -34,8 +34,13 @@ def verify() -> dict:
     return got
 
 
-def seal() -> None:
+def seal(force: bool = False) -> None:
     h = corpora.hashes(corpora.SEALED)
+    if SEALED_MD.exists() and not force:  # sealed hashes are append-only: an existing entry may never change
+        old = committed()
+        changed = {k: (old[k], h[k]) for k in old if k in h and old[k] != h[k]}
+        if changed:
+            raise SealError("refusing to re-seal: these already-committed hashes would change: " + json.dumps(changed))
     rows = "\n".join(f"| `{k}` | `{v}` |" for k, v in h.items())
     SEALED_MD.write_text(
         "# Sealed held-out corpora\n\nThese corpora were generated from fixed seeds and hashed (SHA-256 of canonical JSON) BEFORE any "

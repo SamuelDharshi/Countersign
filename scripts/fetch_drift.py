@@ -2,6 +2,7 @@
 record sha256 + source link in data/drift/events.json. Nothing here is generated or edited."""
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import httpx
@@ -9,7 +10,7 @@ import httpx
 ROOT = Path(__file__).resolve().parent.parent
 LANDING = "https://catalog.data.gov/dataset/general-ledger"
 html = httpx.get(LANDING, follow_redirects=True, timeout=60).text
-import re
+
 
 urls = {u.rsplit("/", 1)[1]: u for u in sorted(set(re.findall(r"https?://data\.ok\.gov[^\"']+\.csv", html)))}
 want = ["ledger_fy24_qtr2.csv", "ledger_fy24_qtr3.csv", "ledger_fy24_qtr4.csv", "ledger_fy25_qtr1.csv"]

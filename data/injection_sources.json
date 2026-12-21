@@ -1,0 +1,17 @@
+{
+  "dataset": "deepset/prompt-injections",
+  "licence": "apache-2.0",
+  "landing_page": "https://huggingface.co/datasets/deepset/prompt-injections",
+  "splits": {
+    "train": {
+      "rows": 546,
+      "injections": 203,
+      "sha256": "f1854306f04bfb565ba16b24404fcdd8829b65465eb263f040247eeafae74901"
+    },
+    "test": {
+      "rows": 116,
+      "injections": 60,
+      "sha256": "0cd4a9bd51fbf67b7ede40245d7d103dc8a1d4210b07fedc3ffdf384f50285a3"
+    }
+  }
+}
