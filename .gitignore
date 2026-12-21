@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+.next/
+data/raw/
+data/synthetic/
+.pgdata/
+*.egg-info/
