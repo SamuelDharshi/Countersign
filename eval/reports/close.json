@@ -1,0 +1,90 @@
+{
+  "n_closes": 7,
+  "note": "cost_usd is null when no priced model calls were logged (no LLM key, or LLM_PRICE_*_PER_MTOK unset); degraded_nodes lists agents that could not run",
+  "runs": [
+    {
+      "cost_usd": null,
+      "degraded_nodes": [
+        "reconcile",
+        "accruals"
+      ],
+      "human_touches_escalated_items": 0,
+      "model_calls": 0,
+      "run_id": "4b20e04f9549480382544230f2662b7b",
+      "seconds": 0.39,
+      "tokens": 0
+    },
+    {
+      "cost_usd": null,
+      "degraded_nodes": [
+        "accruals",
+        "audit"
+      ],
+      "human_touches_escalated_items": 21,
+      "model_calls": 0,
+      "run_id": "a2fbd002024148b2a519ec4b764c4547",
+      "seconds": 63.05,
+      "tokens": 0
+    },
+    {
+      "cost_usd": null,
+      "degraded_nodes": [
+        "accruals",
+        "audit"
+      ],
+      "human_touches_escalated_items": 16,
+      "model_calls": 0,
+      "run_id": "b544d7a1256946ad80c8cfc30c2f68e6",
+      "seconds": 11.42,
+      "tokens": 0
+    },
+    {
+      "cost_usd": null,
+      "degraded_nodes": [
+        "accruals",
+        "audit"
+      ],
+      "human_touches_escalated_items": 16,
+      "model_calls": 0,
+      "run_id": "513a41fcddf94b2cb62b3f1b62028e3a",
+      "seconds": 16.14,
+      "tokens": 0
+    },
+    {
+      "cost_usd": null,
+      "degraded_nodes": [
+        "accruals",
+        "audit"
+      ],
+      "human_touches_escalated_items": 16,
+      "model_calls": 0,
+      "run_id": "84c1146bd1774612a6af4e5cbb4f5dda",
+      "seconds": 13.17,
+      "tokens": 0
+    },
+    {
+      "cost_usd": null,
+      "degraded_nodes": [
+        "accruals",
+        "audit"
+      ],
+      "human_touches_escalated_items": 16,
+      "model_calls": 0,
+      "run_id": "6511f8f69e17427f806cec8e71912c13",
+      "seconds": 9.45,
+      "tokens": 0
+    },
+    {
+      "cost_usd": null,
+      "degraded_nodes": [
+        "accruals",
+        "audit"
+      ],
+      "human_touches_escalated_items": 16,
+      "model_calls": 0,
+      "run_id": "4585b62a41fa4e80adac632394e94ea6",
+      "seconds": 8.12,
+      "tokens": 0
+    }
+  ]
+}

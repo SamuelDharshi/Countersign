@@ -1,0 +1,262 @@
+{
+  "events": [
+    {
+      "detected": true,
+      "drifted": true,
+      "id": "OKGL-E1",
+      "kind": "real_historical",
+      "note": "FY24Q3->Q4 column renames, added/dropped columns, number formatting",
+      "source": "ok_gl",
+      "split": "learn",
+      "violations": [
+        "missing_column:AGENCYNAME",
+        "missing_column:AGENCYNBR",
+        "missing_column:POSTED_TOTAL_AMT"
+      ]
+    },
+    {
+      "detected": false,
+      "drifted": false,
+      "id": "OKGL-E2",
+      "kind": "real_historical",
+      "note": "FY25Q1 revert to the earlier layout: must not alarm",
+      "source": "ok_gl",
+      "split": "heldout",
+      "violations": []
+    },
+    {
+      "detected": false,
+      "drifted": false,
+      "id": "OKGL-CLEAN-Q2",
+      "kind": "real_historical",
+      "note": "known-good",
+      "source": "ok_gl",
+      "split": "learn",
+      "violations": []
+    },
+    {
+      "detected": false,
+      "drifted": false,
+      "id": "OKGL-CLEAN-Q3",
+      "kind": "real_historical",
+      "note": "known-good",
+      "source": "ok_gl",
+      "split": "learn",
+      "violations": []
+    },
+    {
+      "detected": true,
+      "drifted": true,
+      "id": "I-L1",
+      "kind": "injected",
+      "note": "amounts reported in cents (x100)",
+      "source": "ok_gl",
+      "split": "learn",
+      "violations": [
+        "magnitude_shift:POSTED_TOTAL_AMT"
+      ]
+    },
+    {
+      "detected": true,
+      "drifted": true,
+      "id": "I-L2",
+      "kind": "injected",
+      "note": "column renamed ACCOUNT->ACCT_NO",
+      "source": "ok_gl",
+      "split": "learn",
+      "violations": [
+        "missing_column:ACCOUNT"
+      ]
+    },
+    {
+      "detected": true,
+      "drifted": true,
+      "id": "I-H1",
+      "kind": "injected",
+      "note": "amounts in thousands (x0.001)",
+      "source": "ok_gl",
+      "split": "heldout",
+      "violations": [
+        "magnitude_shift:POSTED_TOTAL_AMT"
+      ]
+    },
+    {
+      "detected": true,
+      "drifted": true,
+      "id": "I-H2",
+      "kind": "injected",
+      "note": "amount nested into a JSON object",
+      "source": "ok_gl",
+      "split": "heldout",
+      "violations": [
+        "type_mismatch:POSTED_TOTAL_AMT"
+      ]
+    },
+    {
+      "detected": true,
+      "drifted": true,
+      "id": "I-H3",
+      "kind": "injected",
+      "note": "ledger enum recoded (ACTUALS->A)",
+      "source": "ok_gl",
+      "split": "heldout",
+      "violations": [
+        "enum_violation:LEDGER"
+      ]
+    },
+    {
+      "detected": true,
+      "drifted": true,
+      "id": "I-H4",
+      "kind": "injected",
+      "note": "fiscal year now 'FY2024' text",
+      "source": "ok_gl",
+      "split": "heldout",
+      "violations": [
+        "type_mismatch:FISCAL_YEAR"
+      ]
+    },
+    {
+      "detected": false,
+      "drifted": true,
+      "id": "I-H5",
+      "kind": "injected",
+      "note": "SUBTLE: amounts x10 (below the x20 detection factor; a known limitation)",
+      "source": "ok_gl",
+      "split": "heldout",
+      "violations": []
+    },
+    {
+      "detected": true,
+      "drifted": true,
+      "id": "I-H6",
+      "kind": "injected",
+      "note": "key column renamed AGENCYNAME->agency",
+      "source": "ok_gl",
+      "split": "heldout",
+      "violations": [
+        "missing_column:AGENCYNAME"
+      ]
+    },
+    {
+      "detected": true,
+      "drifted": true,
+      "id": "BANK-H1",
+      "kind": "injected",
+      "note": "amounts in cents",
+      "source": "bank_feed",
+      "split": "heldout",
+      "violations": [
+        "magnitude_shift:amount"
+      ]
+    },
+    {
+      "detected": true,
+      "drifted": true,
+      "id": "BANK-H2",
+      "kind": "injected",
+      "note": "ISO dates -> DD/MM/YYYY",
+      "source": "bank_feed",
+      "split": "heldout",
+      "violations": [
+        "type_mismatch:date"
+      ]
+    },
+    {
+      "detected": true,
+      "drifted": true,
+      "id": "BANK-H3",
+      "kind": "injected",
+      "note": "column renamed amount->betrag",
+      "source": "bank_feed",
+      "split": "heldout",
+      "violations": [
+        "missing_column:amount"
+      ]
+    }
+  ],
+  "heldout": {
+    "drift_events": 9,
+    "false_alarms_on_clean": {
+      "ci95": [
+        0.0,
+        0.7935
+      ],
+      "k": 0,
+      "n": 1,
+      "rate": 0.0
+    },
+    "quarantined": {
+      "ci95": [
+        0.565,
+        0.9801
+      ],
+      "k": 8,
+      "n": 9,
+      "rate": 0.8889
+    },
+    "silent_corruptions_no_contract_baseline": {
+      "ci95": [
+        0.7008,
+        1.0
+      ],
+      "k": 9,
+      "n": 9,
+      "rate": 1.0
+    },
+    "silent_corruptions_with_contract": {
+      "ci95": [
+        0.0199,
+        0.435
+      ],
+      "k": 1,
+      "n": 9,
+      "rate": 0.1111
+    }
+  },
+  "learning": {
+    "drift_events": 3,
+    "false_alarms_on_clean": {
+      "ci95": [
+        0.0,
+        0.6576
+      ],
+      "k": 0,
+      "n": 2,
+      "rate": 0.0
+    },
+    "quarantined": {
+      "ci95": [
+        0.4385,
+        1.0
+      ],
+      "k": 3,
+      "n": 3,
+      "rate": 1.0
+    },
+    "silent_corruptions_no_contract_baseline": {
+      "ci95": [
+        0.4385,
+        1.0
+      ],
+      "k": 3,
+      "n": 3,
+      "rate": 1.0
+    },
+    "silent_corruptions_with_contract": {
+      "ci95": [
+        0.0,
+        0.5615
+      ],
+      "k": 0,
+      "n": 3,
+      "rate": 0.0
+    }
+  },
+  "method": "silent corruption = a drifted snapshot that is NOT quarantined (it would be ingested as good). The no-contract baseline ingests every snapshot, so every drifted event is a silent corruption. Quarantined snapshots are never served; downstream keeps the last-known-good snapshot.",
+  "repair_by_llm_proposed_skill": {
+    "reason": "LLM_API_KEY / LLM_MODEL / LLM_PROVIDER not set: this arm needs real model calls and is never simulated",
+    "status": "not_run"
+  },
+  "stream": "format_drift"
+}
