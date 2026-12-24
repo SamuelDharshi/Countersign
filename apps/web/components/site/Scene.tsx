@@ -1,6 +1,6 @@
 "use client";
 import { Edges, Sparkles } from "@react-three/drei";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { MotionValue } from "motion/react";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -45,7 +45,8 @@ function Proposals({ reduced }: { reduced: boolean }) {
       }
       dummy.position.set(x, y, z);
       dummy.rotation.set(t * 0.6 * p.spin, t * 0.4 + i, 0);
-      dummy.scale.setScalar(scale);
+      const near = Math.abs(z - state.camera.position.z);
+      dummy.scale.setScalar(near < 4 ? scale * Math.max(0, (near - 1.5) / 2.5) : scale);
       dummy.updateMatrix();
       mesh.current.setMatrixAt(i, dummy.matrix);
       mesh.current.setColorAt(i, col);
@@ -105,6 +106,11 @@ function Rig({ progress, reduced }: { progress: MotionValue<number>; reduced: bo
   return null;
 }
 
+function World({ children }: { children: React.ReactNode }) {
+  const width = useThree((s) => s.size.width);
+  return <group position={[width > 900 ? 3.6 : 0, 0, 0]}>{children}</group>;
+}
+
 export default function Scene({ progress, reduced }: { progress: MotionValue<number>; reduced: boolean }) {
   return (
     <Canvas
@@ -118,9 +124,11 @@ export default function Scene({ progress, reduced }: { progress: MotionValue<num
       <fog attach="fog" args={["#07090c", 14, 46]} />
       <ambientLight intensity={0.55} />
       <directionalLight position={[4, 6, 8]} intensity={1.1} />
-      <Gate />
-      <Proposals reduced={reduced} />
-      <Sparkles count={reduced ? 0 : 90} scale={[16, 9, 40]} size={2} speed={0.25} color="#f3efe6" opacity={0.5} />
+      <World>
+        <Gate />
+        <Proposals reduced={reduced} />
+        <Sparkles count={reduced ? 0 : 90} scale={[16, 9, 40]} size={2} speed={0.25} color="#f3efe6" opacity={0.5} />
+      </World>
       <Rig progress={progress} reduced={reduced} />
     </Canvas>
   );
