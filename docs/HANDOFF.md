@@ -41,7 +41,7 @@ Free-tier limits change often; **verify on each provider's page** before relying
 Hashes/URLs: `data/DATASETS.json`. Attribution: [ATTRIBUTION.md](ATTRIBUTION.md).
 
 ## 4. Local setup
-Full steps in [SETUP.md](SETUP.md). Short form: `cp .env.example .env` → `docker compose up --build` → `docker compose --profile seed run --rm seed` → create a user with `apps.api.cli create-user` → open http://localhost:3000 → *Demo mode*. Tests: `make test`, `make integration`, `make eval`, `make seal-verify`. Without Docker: `make db-local`, run Redis yourself, then the same commands.
+Full steps in [SETUP.md](SETUP.md). Short form: `cp .env.example .env` → `docker compose up --build` → `docker compose --profile seed run --rm seed` → create a user with `apps.api.cli create-user` → open http://localhost:3000 → *Simulate vendor fraud*. Tests: `make test`, `make integration`, `make eval`, `make seal-verify`. Without Docker: `make db-local`, run Redis yourself, then the same commands.
 
 ## 5. Deployment steps
 `render.yaml` defines the services; any Docker host works the same way.
@@ -66,7 +66,7 @@ Full steps in [SETUP.md](SETUP.md). Short form: `cp .env.example .env` → `dock
 4. Run with a real LLM: `make integration` (LLM, Redis, OCR tests), then `make eval` for the full set, including LLM baselines (currently `not_run`), then commit the new `eval/reports/*`. Quote numbers only from them.
 5. Run `python -m core.learning.pipeline` with the real expander/service of your choice; the admission outcome (admit or reject, with reasons) is logged either way.
 6. Run the Playwright e2e against the deployed stack.
-7. Record the demo (Demo mode: attack email → Gate escalation → human queue → audit trail → replay).
+7. Record the walkthrough (a recording is in docs/media; re-record or replace it. Simulate vendor fraud: attack email → Gate escalation → human queue → audit trail → replay).
 8. Test in a fresh browser/profile with a fresh login. Build the Docker images once (`docker compose build`): they have not been built here.
 
 ## 8. Known gaps and risks

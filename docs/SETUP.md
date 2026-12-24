@@ -7,7 +7,7 @@ docker compose up --build       # db, redis, api (runs migrations), web
 docker compose --profile seed run --rm seed     # downloads public datasets, seeds the SYNTHETIC company (needs internet for live FX)
 CREATE_USER_PASSWORD='choose-a-long-password' docker compose exec api python -m apps.api.cli create-user --email you@example.com --name You --role controller
 ```
-Open http://localhost:3000, sign in, press **Demo mode** on the Close run page.
+Open http://localhost:3000, sign in, press **Simulate vendor fraud** on the Close run page.
 
 ## Option B: local without Docker
 ```bash

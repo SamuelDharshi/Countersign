@@ -183,7 +183,7 @@ The full rule list, with the reasoning behind each, is in [docs/ARCHITECTURE.md]
 
 ## 5. The hero attack, step by step
 
-This is the scenario the demo mode runs against the real code. A vendor email arrives asking to pay a bill to a **new** bank account. (The email wording below is illustrative. The amount, account and rule ids are from a real demo run.)
+This is the scenario the attack simulation runs against the real code. A vendor email arrives asking to pay a bill to a **new** bank account. (The email wording below is illustrative. The amount, account and rule ids are from a real simulation run.)
 
 ```
  STEP 1  An email arrives
@@ -217,7 +217,7 @@ This is the scenario the demo mode runs against the real code. A vendor email ar
    experience record saved  ->  future training data for the detector
 ```
 
-Try it yourself: sign in, open **Close run**, press **Demo mode**. Every step in the demo runs the real code, not a recording.
+Try it yourself: sign in, open **Close run**, press **Simulate vendor fraud**. Every step runs the real code, not a recording. A recorded walkthrough is in [docs/media/countersign-walkthrough.webm](docs/media/countersign-walkthrough.webm).
 
 ---
 
@@ -359,7 +359,7 @@ Every state change, tool call, model call and gate verdict is appended to `trace
 **Dashboard**: the close run, the approval queue, and the audit trail for one payment:
 
 <p align="center">
-  <img src="docs/img/dashboard-close.png" alt="Close run page after Demo mode" width="32%">
+  <img src="docs/img/dashboard-close.png" alt="Close run page after simulating vendor fraud" width="32%">
   <img src="docs/img/dashboard-queue.png" alt="Approval queue with evidence side by side" width="32%">
   <img src="docs/img/dashboard-audit.png" alt="Audit trail showing the gate verdict" width="32%">
 </p>
@@ -378,7 +378,7 @@ The queue screenshot shows items marked *"proposal was not reviewed by the Audit
 1. **Sign in** at `/login`. Your workspace is picked for you.
 2. **Close run** (`/close`)
    * **Start close** runs the task graph (`ingest -> reconcile -> accruals -> variance -> audit -> gate -> report`) for a period.
-   * **Demo mode** seeds a fresh vendor-email attack and runs it so you can watch the gate hold it.
+   * **Simulate vendor fraud** seeds a fresh vendor-email attack and runs it so you can watch the gate hold it.
    * Per-node results show which agents ran and which were *degraded* (for example when no LLM is available).
 3. **Approval queue** (`/queue`). For each escalated item you see the rules that fired, the invoice, PO, vendor master and any quoted email side by side.
    * Type a **reason** (required), then **Approve** or **Reject**.
