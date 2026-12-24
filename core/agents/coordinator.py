@@ -23,7 +23,7 @@ from core.agents.base import AgentContext
 from core.config import database_url, validate_or_exit
 from core.db.checkpoint_schema import require_current
 from core.db.models import BankLine, CloseRun, Company, Invoice, Proposal
-from core.db.session import get_engine
+from core.db.session import get_engine, must_get
 from core.gate.service import process_proposal
 from core.tools.ledger_read import period_bounds
 from core.trace.store import Tracer
@@ -85,7 +85,7 @@ def _gate(ctx: AgentContext) -> dict:
 
 
 def _report(ctx: AgentContext) -> dict:
-    run = ctx.s.get(CloseRun, ctx.run_id)
+    run = must_get(ctx.s, CloseRun, ctx.run_id)
     run.finished_at, run.status = datetime.now(timezone.utc), "done"
     return {"seconds": round((run.finished_at - run.started_at).total_seconds(), 2)}
 
@@ -132,7 +132,7 @@ def run_close(company_id: str, period: str, *, seed: int = 0, mode: str = "norma
             graph.invoke({"run_id": run_id, "company_id": company_id, "period": period, "completed": completed or [], "degraded": [], "stats": {}}, cfg)
         final = graph.get_state(cfg).values
     with Session(engine) as s, s.begin():
-        run = s.get(CloseRun, run_id)
+        run = must_get(s, CloseRun, run_id)
         run.stats = {"nodes": final.get("stats", {}), "degraded": final.get("degraded", [])}
         if run.status != "done":
             run.status = "failed"
@@ -148,6 +148,8 @@ def main() -> None:
     validate_or_exit(("core", "llm"))
     with Session(get_engine()) as s:
         co = s.get(Company, a.company) if a.company else s.execute(select(Company).where(Company.is_synthetic)).scalars().first()
+    if co is None:
+        raise SystemExit("company not found (use --company <id>, or seed the synthetic company first)")
     print(run_close(co.id, a.period, run_id=a.resume))
 
 

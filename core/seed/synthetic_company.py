@@ -72,7 +72,7 @@ class SynVendor:
 
 def make_vendors(rng: random.Random, expense: list[LedgerAccount], n: int = 12) -> list[SynVendor]:
     names: set[str] = set()
-    out = []
+    out: list[SynVendor] = []
     weights = [float(a.total) for a in expense]
     while len(out) < n:
         nm = f"{rng.choice(_A)} {rng.choice(_B)} {rng.choice(_SUFFIX)}"

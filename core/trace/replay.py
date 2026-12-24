@@ -1,10 +1,13 @@
 """Replay and fork. Replay reconstructs a close purely from the append-only log (no model is called again)."""
 from __future__ import annotations
 
+from typing import Any
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from core.db.models import CloseRun, Proposal
+from core.db.session import must_get
 from core.trace.store import read_events
 
 NODES = ("ingest", "reconcile", "accruals", "variance", "audit", "gate", "report")
@@ -12,7 +15,7 @@ NODES = ("ingest", "reconcile", "accruals", "variance", "audit", "gate", "report
 
 def replay(s: Session, run_id: str, upto_seq: int | None = None) -> dict:
     ev = read_events(s, run_id, upto_seq)
-    nodes = {n: {"status": "pending", "attempts": 0} for n in NODES}
+    nodes: dict[str, dict[str, Any]] = {n: {"status": "pending", "attempts": 0} for n in NODES}
     tokens = cost_known = 0
     cost = 0.0
     for e in ev:
@@ -45,7 +48,7 @@ def fork_plan(s: Session, run_id: str, from_seq: int) -> dict:
 def fork_run(s: Session, run_id: str, from_seq: int) -> tuple[CloseRun, list[str]]:
     """Create a new CloseRun that inherits proposals produced by the kept nodes (re-keyed, pending) so the remaining nodes
     re-execute from that point. Gate outputs of the original run are untouched (the ledger is never rewritten)."""
-    src = s.get(CloseRun, run_id)
+    src = must_get(s, CloseRun, run_id)
     kept = completed_nodes_at(s, run_id, from_seq)
     new = CloseRun(company_id=src.company_id, period=src.period, seed=src.seed, mode=src.mode, stats={"forked_from": run_id, "from_seq": from_seq})
     s.add(new)

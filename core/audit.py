@@ -1,6 +1,8 @@
 """Read models for the approval queue and the audit drill-down (FR-9, FR-16). Read-only."""
 from __future__ import annotations
 
+from typing import Any
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -68,7 +70,8 @@ def evidence_bundle(s: Session, subject) -> dict:
 
 def queue(s: Session, company_id: str) -> list[dict]:
     items = []
-    for typ, model in (("payment", Payment), ("journal_entry", JournalEntry)):
+    models: tuple[tuple[str, Any], ...] = (("payment", Payment), ("journal_entry", JournalEntry))
+    for typ, model in models:
         for o in s.scalars(select(model).where(model.company_id == company_id, model.status == "escalated").order_by(model.created_at)):
             v = o.gate_verdict or {}
             items.append({"type": typ, "id": o.id, "proposed_by": o.proposed_by, "instruction_source_kind": o.instruction_source_kind,

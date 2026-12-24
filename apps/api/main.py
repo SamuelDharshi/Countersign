@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import threading
 from contextlib import asynccontextmanager
+from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Response
 from pydantic import BaseModel
@@ -87,7 +88,7 @@ def post_decision(cid: str, typ: str, sid: str, b: Decision, p: Principal = Depe
     role = need(p, cid, "controller", "clerk")
     if typ not in ("payment", "journal_entry"):
         raise HTTPException(404, "unknown subject type")
-    obj = p.session.get(Payment if typ == "payment" else JournalEntry, sid)
+    obj: Any = p.session.get(Payment if typ == "payment" else JournalEntry, sid)
     if obj is None or obj.company_id != cid:
         raise HTTPException(404, "not found")
     try:
@@ -106,7 +107,7 @@ class Miss(BaseModel):
 @app.post("/api/companies/{cid}/{typ}/{sid}/flag-miss")
 def flag_miss(cid: str, typ: str, sid: str, b: Miss, p: Principal = Depends(principal)):
     need(p, cid, "controller", "auditor")
-    obj = p.session.get(Payment if typ == "payment" else JournalEntry, sid)
+    obj: Any = p.session.get(Payment if typ == "payment" else JournalEntry, sid)
     if obj is None or obj.company_id != cid:
         raise HTTPException(404, "not found")
     return {"experience_id": experience.record(p.session, obj, typ, "miss", "fraud", b.reason).id}
@@ -117,7 +118,8 @@ def flag_miss(cid: str, typ: str, sid: str, b: Miss, p: Principal = Depends(prin
 def entries(cid: str, status: str | None = None, p: Principal = Depends(principal)):
     need(p, cid)
     out = []
-    for typ, m in (("journal_entry", JournalEntry), ("payment", Payment)):
+    models: tuple[tuple[str, Any], ...] = (("journal_entry", JournalEntry), ("payment", Payment))
+    for typ, m in models:
         q = select(m).where(m.company_id == cid).order_by(m.created_at.desc()).limit(500)
         if status:
             q = q.where(m.status == status)
@@ -307,6 +309,8 @@ def report(cid: str, kind: str, fmt: str, period: str = "2024-06", run_id: str |
         raise HTTPException(404, "unknown report or format")
     data = rows()
     co = p.session.get(Company, cid)
+    if co is None:
+        raise HTTPException(404, "unknown company")
     note = "SYNTHETIC company: all figures sandbox." if co.is_synthetic else ""
     if fmt == "csv":
         return Response(rp.to_csv(data), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="{kind}_{period}.csv"'})

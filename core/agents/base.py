@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass, field
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -20,7 +21,7 @@ class AgentContext:
     company_id: str
     run_id: str
     period: str
-    tracer: object
+    tracer: Any
     notes: dict = field(default_factory=dict)
 
 

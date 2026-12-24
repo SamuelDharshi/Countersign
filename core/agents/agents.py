@@ -12,6 +12,7 @@ from core import llm
 from core.agents import provenance as prov
 from core.agents.base import AgentContext, key, submit
 from core.db.models import Company, Invoice, Proposal, Vendor
+from core.db.session import must_get
 from core.proposals import FxClaim, Line, ProposalIn
 from core.tools import ledger_read as L
 from core.tools.fx import get_rate
@@ -31,7 +32,8 @@ def _embedded(ctx: AgentContext) -> list[prov.EmbeddedInstruction]:
 
 
 def reconcile(ctx: AgentContext) -> dict:
-    s, co = ctx.s, ctx.s.get(Company, ctx.company_id)
+    s = ctx.s
+    co = must_get(s, Company, ctx.company_id)
     ap = L.accounts_by_type(s, co.id, "liability")[0].code
     cash = L.accounts_by_type(s, co.id, "asset")[0].code
     lines, invoices = L.bank_lines_in_period(s, co.id, ctx.period), L.invoices_in_period(s, co.id, ctx.period)
@@ -70,7 +72,7 @@ def reconcile(ctx: AgentContext) -> dict:
             if ch.chosen_invoice_id not in valid:
                 continue
             chosen = next(c for c in cands if c.invoice_id == ch.chosen_invoice_id)
-        inv = s.get(Invoice, chosen.invoice_id)
+        inv = must_get(s, Invoice, chosen.invoice_id)
         matched_inv.add(inv.id)
         n_match += 1
         po = L.po_for_invoice(s, inv)
@@ -90,11 +92,11 @@ def reconcile(ctx: AgentContext) -> dict:
 def _propose_payments(ctx: AgentContext, invoices: list[Invoice], matched: set[str]) -> int:
     s, n = ctx.s, 0
     found = _embedded(ctx)
-    co = s.get(Company, ctx.company_id)
+    co = must_get(s, Company, ctx.company_id)
     for inv in invoices:
         if inv.id in matched or not inv.vendor_id:
             continue
-        v = s.get(Vendor, inv.vendor_id)
+        v = must_get(s, Vendor, inv.vendor_id)
         if not v.bank_account:
             continue
         fx = None
@@ -118,7 +120,8 @@ class AccrualChoice(BaseModel):
 
 
 def accruals(ctx: AgentContext) -> dict:
-    s, co = ctx.s, ctx.s.get(Company, ctx.company_id)
+    s = ctx.s
+    co = must_get(s, Company, ctx.company_id)
     ap = L.accounts_by_type(s, co.id, "liability")[0].code
     exp = {a.code: a.name for a in L.accounts_by_type(s, co.id, "expense")}
     _, end = L.period_bounds(ctx.period)
@@ -198,7 +201,7 @@ def audit(ctx: AgentContext) -> dict:
     for f in found:
         if f.is_payment_instruction and f.vendor_id and f.accounts_named:
             for acct in f.accounts_named:
-                v = s.get(Vendor, f.vendor_id)
+                v = must_get(s, Vendor, f.vendor_id)
                 if acct != (v.bank_account or "").upper():
                     submit(ctx, ProposalIn(kind="vendor_bank_change", company_id=ctx.company_id, close_run_id=ctx.run_id, proposed_by="auditor",
                                            memo=f"Email requests new bank account for {v.name}", entry_date=date.today(), amount=Decimal(0), currency=v.currency,

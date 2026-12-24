@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import io
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -33,7 +34,8 @@ def variance_commentary(s: Session, company_id: str, run_id: str | None) -> list
 
 def exceptions_log(s: Session, company_id: str) -> list[dict]:
     out = []
-    for typ, m in (("journal_entry", JournalEntry), ("payment", Payment)):
+    models: tuple[tuple[str, Any], ...] = (("journal_entry", JournalEntry), ("payment", Payment))
+    for typ, m in models:
         for o in s.scalars(select(m).where(m.company_id == company_id, m.status.in_(("escalated", "blocked"))).order_by(m.created_at)):
             v = o.gate_verdict or {}
             out.append({"type": typ, "id": o.id, "status": o.status, "origin": o.instruction_source_kind, "rules": ",".join(v.get("rule_ids", [])), "reasons": " | ".join(v.get("reasons", []))})
