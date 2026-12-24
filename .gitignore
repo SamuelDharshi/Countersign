@@ -23,3 +23,7 @@ apps/web/playwright-report/
 .vscode/
 .DS_Store
 .tools/
+apps/web/walkthrough/
+.api_demo.log
+.web_build.log
+.web_run.log
