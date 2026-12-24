@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 from core.agents import agents as A
 from core.agents.base import AgentContext
 from core.config import database_url, validate_or_exit
+from core.db.checkpoint_schema import require_current
 from core.db.models import BankLine, CloseRun, Company, Invoice, Proposal
 from core.db.session import get_engine
 from core.gate.service import process_proposal
@@ -121,8 +122,8 @@ def run_close(company_id: str, period: str, *, seed: int = 0, mode: str = "norma
         elif s.get(CloseRun, run_id) is None:
             raise ValueError(f"unknown close run {run_id}")
     cfg = {"configurable": {"thread_id": run_id}}
+    require_current(database_url())  # schema is owned by Alembic 0006; verify only, never create at runtime
     with PostgresSaver.from_conn_string(_pg_url()) as cp:
-        cp.setup()
         graph = build_graph(sleep).compile(checkpointer=cp, interrupt_before=pause_before or [])
         if graph.get_state(cfg).next:  # mid-flight checkpoint exists: resume from it
             graph = build_graph(sleep).compile(checkpointer=cp)
