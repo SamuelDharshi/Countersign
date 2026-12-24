@@ -25,7 +25,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
       - run: pip install -e ".[dev]"
       - run: ruff check core apps tests eval scripts
-      - run: mypy core/gate core/proposals.py core/drift core/learning core/redteam core/llm.py core/tools core/ingest eval --ignore-missing-imports --check-untyped-defs
+      - run: mypy core/gate core/proposals.py core/drift core/learning core/redteam core/llm.py core/tools core/ingest core/agents core/trace core/seed core/audit.py core/reports.py core/db/checkpoint_schema.py core/db/session.py apps/api eval --ignore-missing-imports --check-untyped-defs
       - run: alembic upgrade head
       - run: python scripts/fetch_data.py && python scripts/fetch_drift.py && python scripts/fetch_injection.py
       - run: python -m core.seed.run            # real Postgres + real FX API

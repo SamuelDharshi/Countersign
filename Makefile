@@ -8,7 +8,7 @@ db-local: ; $(PY) scripts/db_local.py
 seed: ; $(PY) scripts/fetch_data.py && $(PY) -m alembic upgrade head && $(PY) -m core.seed.run
 needs: ; $(PY) -m core.needs
 eval: ; $(PY) -m eval.harness
-typecheck: ; $(PY) -m mypy core/gate core/proposals.py core/drift core/learning core/redteam core/llm.py core/tools core/ingest core/db/checkpoint_schema.py eval --ignore-missing-imports --check-untyped-defs
+typecheck: ; $(PY) -m mypy core/gate core/proposals.py core/drift core/learning core/redteam core/llm.py core/tools core/ingest core/agents core/trace core/seed core/audit.py core/reports.py core/db/checkpoint_schema.py core/db/session.py apps/api eval --ignore-missing-imports --check-untyped-defs
 up: ; docker compose up --build
 migrate: ; $(PY) -m alembic upgrade head
 seal-verify: ; $(PY) -m eval.seal --verify
