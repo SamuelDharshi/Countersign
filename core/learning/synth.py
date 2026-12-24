@@ -47,6 +47,27 @@ class LocalExpander:
         return out
 
 
+class ExpansionRejected(ValueError):
+    """An external generator returned cases that break the label contract. The whole batch is refused, never patched."""
+
+
+def verify_expansion(parents: list[Case], produced: list[Case]) -> list[Case]:
+    """Deterministic guard for ANY generator (local or external): a synthetic case must name a real parent
+    (meta.synthetic_of) and keep that parent's family and stream. A fraud parent may also spawn matched benign
+    negatives (label 'legit'); nothing else may change label or family."""
+    by_id = {c.id: c for c in parents}
+    for c in produced:
+        parent = by_id.get(c.meta.get("synthetic_of", ""))
+        if parent is None:
+            raise ExpansionRejected(f"case {c.id!r} does not reference an input record in meta.synthetic_of")
+        benign_negative = parent.label == "fraud" and c.label == "legit"  # the matched negative a fraud parent may spawn
+        if c.stream != parent.stream or (c.family != parent.family and not benign_negative):
+            raise ExpansionRejected(f"case {c.id!r} changed family/stream of its parent {parent.id!r}")
+        if c.label != parent.label and not benign_negative:
+            raise ExpansionRejected(f"case {c.id!r} flipped label {parent.label!r} -> {c.label!r}")
+    return produced
+
+
 class HttpExpander:
     def __init__(self, url: str, key: str | None = None):
         self.url, self.key = url, key
@@ -55,7 +76,7 @@ class HttpExpander:
         r = httpx.post(self.url, json={"records": [case_to_dict(c) for c in cases], "k": k, "seed": seed}, timeout=120,
                        headers={"Authorization": f"Bearer {self.key}"} if self.key else {})
         r.raise_for_status()
-        return [case_from_dict(x) for x in r.json()["cases"]]
+        return verify_expansion(cases, [case_from_dict(x) for x in r.json()["cases"]])
 
 
 def default_expander() -> Expander:
