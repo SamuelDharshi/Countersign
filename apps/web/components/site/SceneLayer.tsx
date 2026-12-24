@@ -10,8 +10,9 @@ export default function SceneLayer() {
   const reduced = useReducedMotion() ?? false;
   return (
     <div className="fixed inset-0 z-0" aria-hidden>
+      <div className="absolute inset-0 bg-[linear-gradient(#f9fbff,#eaf1fd)]" />
       <Scene progress={scrollYProgress} reduced={reduced} />
-      <div className="absolute inset-0 bg-gradient-to-b from-ink/20 via-transparent to-ink/60" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(247,249,252,0.9),rgba(247,249,252,0.35)_55%,transparent_80%)]" />
     </div>
   );
 }

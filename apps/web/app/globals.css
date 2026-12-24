@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #07090c;
-  --ink-2: #0d1117;
-  --ink-3: #141a22;
-  --line: rgba(255, 255, 255, 0.09);
-  --paper: #f3efe6;
-  --muted: #8b95a3;
-  --accent: #f2b441;
-  --accent-2: #5eead4;
-  --danger: #ff6b5e;
+  --ink: #f7f9fc;
+  --ink-2: #ffffff;
+  --ink-3: #eaf0f9;
+  --line: rgba(15, 23, 42, 0.1);
+  --paper: #0b1324;
+  --muted: #5a6679;
+  --accent: #2456e6;
+  --accent-2: #0b8f83;
+  --danger: #d6342b;
 }
 
 @theme inline {
@@ -45,4 +45,11 @@ html {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+.depth-card {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 2px 4px rgba(15, 23, 42, 0.04), 0 18px 40px -18px rgba(36, 86, 230, 0.28);
+}
+.depth-card:hover {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 4px 8px rgba(15, 23, 42, 0.05), 0 30px 60px -20px rgba(36, 86, 230, 0.4);
 }

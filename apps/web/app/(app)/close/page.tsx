@@ -23,10 +23,10 @@ export default function ClosePage() {
       <Err error={closes.error ?? replay.error ?? msg} />
       <div className="flex flex-wrap gap-2">
         <button className="rounded bg-black px-3 py-2 text-sm text-white" onClick={() => api(`/companies/${cid}/closes`, { method: "POST", body: JSON.stringify({ period: "2024-06" }) }).then(() => { setMsg(null); closes.reload(); }).catch((e) => setMsg(e.message))}>Start close (2024-06)</button>
-        <button className="rounded border border-black px-3 py-2 text-sm" onClick={() => api(`/companies/${cid}/demo?seed=7`, { method: "POST" }).then(setDemo).catch((e) => setMsg(e.message))}>Demo mode (seed 7)</button>
+        <button className="rounded border border-black px-3 py-2 text-sm" onClick={() => api(`/companies/${cid}/demo?seed=7`, { method: "POST" }).then(setDemo).catch((e) => setMsg(e.message))}>Simulate vendor fraud</button>
       </div>
       {demo && (
-        <Card title="Demo mode: every step runs real code">
+        <Card title="Attack simulation: every step runs real code">
           <ol className="space-y-2 text-sm">
             {demo.steps.map((s: any) => (
               <li key={s.step} className="flex gap-2"><Badge>{s.status}</Badge><div><b>{s.step}</b>: {s.detail}

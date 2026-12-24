@@ -26,7 +26,7 @@ export default function SiteNav() {
       <div
         className={`pointer-events-auto mx-auto flex items-center justify-between gap-6 transition-all duration-300 ease-out ${
           scrolled
-            ? "mt-3 max-w-5xl rounded-2xl border border-line bg-ink-2/75 px-5 py-2.5 shadow-[0_8px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+            ? "mt-3 max-w-5xl rounded-2xl border border-line bg-ink-2/75 px-5 py-2.5 shadow-[0_12px_40px_-12px_rgba(15,23,42,0.25)] backdrop-blur-xl"
             : "mt-0 max-w-7xl rounded-none border border-transparent bg-transparent px-2 py-5"
         }`}
       >

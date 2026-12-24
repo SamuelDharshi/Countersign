@@ -11,7 +11,7 @@ export default function AgentCard({ agent, index = 0 }: { agent: Agent; index?: 
   const rx = useSpring(useMotionValue(0), { stiffness: 220, damping: 20 });
   const ry = useSpring(useMotionValue(0), { stiffness: 220, damping: 20 });
   const mx = useMotionValue(50), my = useMotionValue(50);
-  const glow = useMotionTemplate`radial-gradient(420px circle at ${mx}% ${my}%, rgba(242,180,65,0.16), transparent 60%)`;
+  const glow = useMotionTemplate`radial-gradient(420px circle at ${mx}% ${my}%, rgba(36,86,230,0.10), transparent 60%)`;
 
   function onMove(e: React.PointerEvent<HTMLElement>) {
     if (reduced) return;
@@ -35,7 +35,7 @@ export default function AgentCard({ agent, index = 0 }: { agent: Agent; index?: 
         onPointerMove={onMove}
         onPointerLeave={onLeave}
         style={{ rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" }}
-        className="group relative h-full overflow-hidden rounded-2xl border border-line bg-ink-2/70 p-6 backdrop-blur-md transition-colors hover:border-accent/40"
+        className="group relative h-full overflow-hidden rounded-2xl border border-line bg-white/80 p-6 backdrop-blur-md transition-colors depth-card hover:border-accent/40"
       >
         <motion.div aria-hidden className="pointer-events-none absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100" style={{ background: glow }} />
         <div style={{ transform: "translateZ(32px)" }} className="relative flex h-full flex-col gap-4">
