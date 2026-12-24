@@ -14,6 +14,10 @@ class ToolError(RuntimeError):
     """Raised after all retries are exhausted. Never swallowed into a fake value."""
 
 
+class PermanentError(RuntimeError):
+    """A failure that retrying cannot fix (e.g. HTTP 4xx other than 408/429). Not retried."""
+
+
 def idempotency_key(tool: str, **args: object) -> str:
     blob = json.dumps({"tool": tool, "args": args}, sort_keys=True, default=str)
     return hashlib.sha256(blob.encode()).hexdigest()[:40]
@@ -26,6 +30,8 @@ def call_with_retry(fn: Callable[[], T], *, attempts: int = 4, base_delay: float
     for i in range(attempts):
         try:
             return fn()
+        except PermanentError as e:
+            raise ToolError(f"{label} failed (not retried): {e}") from e
         except retry_on as e:
             last = e
             if i < attempts - 1:

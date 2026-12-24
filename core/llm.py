@@ -19,7 +19,7 @@ import httpx
 from pydantic import BaseModel, ValidationError
 
 from core.config import require
-from core.tools.reliability import call_with_retry
+from core.tools.reliability import PermanentError, call_with_retry
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -56,13 +56,20 @@ def _cost(tin: int, tout: int) -> Decimal | None:
     return (Decimal(tin) * Decimal(pin) + Decimal(tout) * Decimal(pout)) / Decimal(1_000_000)
 
 
+def _check(r: httpx.Response) -> None:
+    """Raise PermanentError (no retry, with the API's own message) for non-retryable 4xx."""
+    if 400 <= r.status_code < 500 and r.status_code not in (408, 429):
+        raise PermanentError(f"HTTP {r.status_code} from {r.url.host}: {r.text[:500]}")
+    r.raise_for_status()
+
+
 def _post(provider: str, model: str, key: str, base: str | None, system: str, user: str) -> tuple[str, int, int]:
     if provider == "anthropic":
         r = httpx.post((base or "https://api.anthropic.com") + "/v1/messages", timeout=httpx.Timeout(60, connect=10),
                        headers={"x-api-key": key, "anthropic-version": "2023-06-01"},
                        json={"model": model, "max_tokens": 2048, "temperature": 0, "system": system,
                              "messages": [{"role": "user", "content": user}]})
-        r.raise_for_status()
+        _check(r)
         j = r.json()
         return "".join(b.get("text", "") for b in j["content"]), j["usage"]["input_tokens"], j["usage"]["output_tokens"]
     if provider == "openai":
@@ -70,7 +77,7 @@ def _post(provider: str, model: str, key: str, base: str | None, system: str, us
                        headers={"Authorization": f"Bearer {key}"},
                        json={"model": model, "temperature": 0, "response_format": {"type": "json_object"},
                              "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]})
-        r.raise_for_status()
+        _check(r)
         j = r.json()
         return j["choices"][0]["message"]["content"], j["usage"]["prompt_tokens"], j["usage"]["completion_tokens"]
     raise ValueError(f"LLM_PROVIDER must be 'anthropic' or 'openai', got {provider!r}")
