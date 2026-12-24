@@ -34,3 +34,15 @@ cd apps/web && E2E_BASE_URL=... E2E_EMAIL=... E2E_PASSWORD=... npx playwright te
 ```
 Reproduce the learning loop: `python -m core.learning.pipeline` (verifies the seal, trains, applies the deterministic admission check, logs the decision).
 Re-seal only when adding NEW corpora, before any learning run: `python -m eval.seal` (existing hashes cannot change).
+
+## Pages
+Public: `/` (landing, 3D scroll scene), `/agents` (agent marketplace), `/agents/register` (needs sign-in), `/login`.
+Dashboard (needs sign-in): `/close`, `/queue`, `/journal`, `/attacks`, `/learning`, `/metrics`, `/traces`.
+Registering an agent records its identity and declared read-only tools. It grants no ledger access; every agent only proposes and the Gate decides.
+
+## Using an OpenAI-compatible LLM (e.g. NVIDIA NIM)
+`LLM_PROVIDER=openai`, `LLM_BASE_URL=https://integrate.api.nvidia.com/v1`, `LLM_MODEL=<a chat model id from GET /v1/models>`, `LLM_API_KEY=<key from build.nvidia.com>`.
+Reasoning models are slow (tens of seconds per call), so a full close takes a long time. Never paste a key into chat or commit it; `.env` is git-ignored.
+
+## Keeping Redis alive on Windows (WSL)
+WSL shuts down when idle and takes Redis with it. Run `wsl -d Ubuntu-24.04 -u root -- redis-server --bind 127.0.0.1 --save "" --daemonize no` in a terminal you keep open.

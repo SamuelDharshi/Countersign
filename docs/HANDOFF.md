@@ -77,6 +77,9 @@ Full steps in [SETUP.md](SETUP.md). Short form: `cp .env.example .env` → `dock
 * Real historical drift: only one real format change (and its revert) was found; other drift events are injected and labelled.
 * **Use two databases.** The eval database (e.g. `countersign_eval`) must contain only deliberate runs; integration tests refuse any database not named `*_test`. A first eval on a shared DB mixed test-made experience and model versions into the learning section, so it was discarded and redone on a clean database.
 * Migrations 0003/0004 originally dropped LangGraph's checkpoint tables and failed on a fresh database; fixed, and `migrations/env.py` now ignores them. Found only by migrating a clean DB, so the Docker path was never exercised before this.
+* **Agent registry is identity only.** Registered agents are stored with their declared capabilities, but there is no runtime that executes an external agent or accepts its proposals yet (no agent API keys, no submission endpoint). The four built-in agents are the only ones that run.
+* **Frontend** (landing, marketplace, registration) was checked in headless Chromium (software WebGL) and by two Playwright flows. It was not tested on real GPUs, phones or Safari; the 3D scene falls back to a still frame under `prefers-reduced-motion`.
+* A key pasted into chat should be treated as exposed: rotate any key that was shared in a conversation.
 * Static typing: mypy covers gate, proposals, drift, learning, redteam, llm, tools, ingest, eval; `core/agents` and `apps/api` still have ORM Optional typing errors (≈34).
 * Failed parses roll back and raise; there is no "failed documents" inbox.
 * Long-lived databases: the demo and tests create fresh invoices when none remain unpaid, so repeated runs add rows.
