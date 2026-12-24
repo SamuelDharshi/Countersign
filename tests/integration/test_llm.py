@@ -1,4 +1,4 @@
-"""REAL LLM calls. Requires LLM_PROVIDER, LLM_MODEL, LLM_API_KEY (a missing one fails with the exact message in docs/NEEDS.md)."""
+"""REAL LLM calls. Requires LLM_MODEL and LLM_API_KEY (NVIDIA NIM) (a missing one fails with the exact message in docs/NEEDS.md)."""
 import pytest
 from pydantic import BaseModel
 

@@ -48,19 +48,14 @@ REGISTRY: tuple[Requirement, ...] = (
         ("tests/integration/test_queue.py",),
     ),
     Requirement(
-        "LLM_PROVIDER", "which LLM API the agents call (anthropic or openai)",
-        "choose one; see LLM_API_KEY", "llm", "anthropic",
-        ("Reconciler, Accruals, Variance, Auditor, Coordinator reasoning",), ("tests/integration/test_llm.py",),
-    ),
-    Requirement(
         "LLM_MODEL", "pinned model id used for every agent call",
-        "your provider's model list (e.g. https://docs.anthropic.com/en/docs/about-claude/models)", "llm",
-        "claude-sonnet-5-5", ("all agents",), ("tests/integration/test_llm.py",),
+        "GET https://integrate.api.nvidia.com/v1/models (catalog: https://build.nvidia.com/models)", "llm",
+        "nvidia/nemotron-3.5-lightning-30b-a3b", ("all agents",), ("tests/integration/test_llm.py",),
     ),
     Requirement(
-        "LLM_API_KEY", "API key for the LLM provider",
-        "https://console.anthropic.com/settings/keys or https://platform.openai.com/api-keys", "llm",
-        "sk-...", ("all agents",), ("tests/integration/test_llm.py", "eval baselines with LLM"),
+        "LLM_API_KEY", "NVIDIA API key for the LLM",
+        "https://build.nvidia.com (sign in, open any model, Get API Key)", "llm",
+        "nvapi-...", ("all agents",), ("tests/integration/test_llm.py", "eval baselines with LLM"),
     ),
     Requirement(
         "JWT_SECRET", "signing key for API auth tokens and roles",

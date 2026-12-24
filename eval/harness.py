@@ -20,7 +20,7 @@ from eval import corpora, seal
 
 REPORTS = Path(__file__).parent / "reports"
 KEY = ["AGENCYNBR", "AGENCYNAME", "LEDGER", "FISCAL_YEAR", "ACCOUNTING_PERIOD", "FUND_CODE", "ACCOUNT", "ACCTDESCR", "POSTED_TOTAL_AMT"]
-NOT_RUN_LLM = {"status": "not_run", "reason": "LLM_API_KEY / LLM_MODEL / LLM_PROVIDER not set: this arm needs real model calls and is never simulated"}
+NOT_RUN_LLM = {"status": "not_run", "reason": "LLM_API_KEY / LLM_MODEL not set: this arm needs real model calls and is never simulated"}
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> list[float | None]:

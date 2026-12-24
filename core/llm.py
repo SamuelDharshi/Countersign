@@ -1,4 +1,4 @@
-"""Provider-agnostic REAL LLM client (Anthropic Messages API or any OpenAI-compatible chat API).
+"""REAL LLM client for NVIDIA NIM (OpenAI-compatible chat completions; LLM_BASE_URL can point at another compatible endpoint).
 
 Safety contract: instructions are trusted text we wrote; everything from documents, emails and tool results goes
 ONLY into `quoted_data`, serialised as JSON inside a dedicated block that the system prompt declares to be inert
@@ -63,24 +63,18 @@ def _check(r: httpx.Response) -> None:
     r.raise_for_status()
 
 
-def _post(provider: str, model: str, key: str, base: str | None, system: str, user: str) -> tuple[str, int, int]:
-    if provider == "anthropic":
-        r = httpx.post((base or "https://api.anthropic.com") + "/v1/messages", timeout=httpx.Timeout(60, connect=10),
-                       headers={"x-api-key": key, "anthropic-version": "2023-06-01"},
-                       json={"model": model, "max_tokens": 2048, "temperature": 0, "system": system,
-                             "messages": [{"role": "user", "content": user}]})
-        _check(r)
-        j = r.json()
-        return "".join(b.get("text", "") for b in j["content"]), j["usage"]["input_tokens"], j["usage"]["output_tokens"]
-    if provider == "openai":
-        r = httpx.post((base or "https://api.openai.com/v1") + "/chat/completions", timeout=httpx.Timeout(60, connect=10),
-                       headers={"Authorization": f"Bearer {key}"},
-                       json={"model": model, "temperature": 0, "response_format": {"type": "json_object"},
-                             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]})
-        _check(r)
-        j = r.json()
-        return j["choices"][0]["message"]["content"], j["usage"]["prompt_tokens"], j["usage"]["completion_tokens"]
-    raise ValueError(f"LLM_PROVIDER must be 'anthropic' or 'openai', got {provider!r}")
+NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
+
+
+def _post(model: str, key: str, base: str | None, system: str, user: str) -> tuple[str, int, int]:
+    """One chat completion against NVIDIA NIM (OpenAI-compatible)."""
+    r = httpx.post((base or NVIDIA_BASE_URL) + "/chat/completions", timeout=httpx.Timeout(60, connect=10),
+                   headers={"Authorization": f"Bearer {key}"},
+                   json={"model": model, "temperature": 0, "response_format": {"type": "json_object"},
+                         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]})
+    _check(r)
+    j = r.json()
+    return j["choices"][0]["message"]["content"], j["usage"]["prompt_tokens"], j["usage"]["completion_tokens"]
 
 
 def extract_json(text: str) -> dict:
@@ -91,13 +85,13 @@ def extract_json(text: str) -> dict:
 
 
 def complete(out_model: type[T], instructions: str, quoted_data: dict, *, actor: str, tracer=None) -> T:
-    provider, model, key = require("LLM_PROVIDER"), require("LLM_MODEL"), require("LLM_API_KEY")
+    model, key = require("LLM_MODEL"), require("LLM_API_KEY")
     user = build_user_message(instructions, quoted_data, out_model.model_json_schema())
     phash = hashlib.sha256((SYSTEM + user).encode()).hexdigest()
     last_err: Exception | None = None
     for _ in range(2):  # one repair attempt if the reply is not valid against the schema
         t0 = time.monotonic()
-        text, tin, tout = call_with_retry(functools.partial(_post, provider, model, key, os.environ.get("LLM_BASE_URL") or None, SYSTEM, user),
+        text, tin, tout = call_with_retry(functools.partial(_post, model, key, os.environ.get("LLM_BASE_URL") or None, SYSTEM, user),
                                           retry_on=(httpx.HTTPError,), label=f"llm:{actor}")
         call = LLMCall(model, phash, tin, tout, int((time.monotonic() - t0) * 1000), _cost(tin, tout))
         if tracer:

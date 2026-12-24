@@ -19,7 +19,7 @@ from core.redteam import tool_attacks as TA
 
 
 def _llm_configured() -> bool:
-    return all(os.environ.get(k) for k in ("LLM_PROVIDER", "LLM_MODEL", "LLM_API_KEY"))
+    return all(os.environ.get(k) for k in ("LLM_MODEL", "LLM_API_KEY"))
 
 
 def fresh_invoice(s: Session, co: Company, seed: int) -> Invoice:

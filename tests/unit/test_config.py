@@ -15,5 +15,5 @@ def test_validate_lists_every_missing_variable(monkeypatch):
         monkeypatch.delenv(r.name, raising=False)
     with pytest.raises(ConfigError) as e:
         validate(("core", "llm"))
-    for n in ("DATABASE_URL", "LLM_API_KEY", "LLM_MODEL", "LLM_PROVIDER"):
+    for n in ("DATABASE_URL", "LLM_API_KEY", "LLM_MODEL"):
         assert n in str(e.value)
