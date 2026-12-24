@@ -14,3 +14,11 @@ data/synthetic/
 
 apps/web/test-results/
 apps/web/playwright-report/
+
+# local logs and tooling
+.pgdata.log
+.pgdata_log.txt
+*.log
+.claude/
+.vscode/
+.DS_Store
