@@ -31,11 +31,16 @@ jobs:
       - run: python -m core.seed.run            # real Postgres + real FX API
       - run: python -m eval.seal --verify       # refuses on any sealed-hash mismatch
       - run: pytest -q                          # unit tests (pure logic on real recorded data)
+      - run: python -m eval.harness             # eval on the clean eval DB: reproduces every reported number
+      # Integration tests write rows, so they get their own database (the suite refuses any name not ending in _test).
+      - run: PGPASSWORD=countersign psql -h localhost -U countersign -d postgres -c "CREATE DATABASE countersign_test"
+      - run: alembic upgrade head && python -m core.seed.run
+        env: { DATABASE_URL: "postgresql+psycopg://countersign:countersign@localhost:5432/countersign_test" }
       - run: pytest -q -m integration --ignore=tests/integration/test_llm.py
+        env: { DATABASE_URL: "postgresql+psycopg://countersign:countersign@localhost:5432/countersign_test" }
       - run: pytest -q -m integration tests/integration/test_llm.py
         if: ${{ env.HAS_LLM == 'true' }}
-        env: { LLM_MODEL: "${{ secrets.LLM_MODEL }}", LLM_API_KEY: "${{ secrets.LLM_API_KEY }}" }
-      - run: python -m eval.harness             # eval smoke run: reproduces every reported number
+        env: { DATABASE_URL: "postgresql+psycopg://countersign:countersign@localhost:5432/countersign_test", LLM_MODEL: "${{ secrets.LLM_MODEL }}", LLM_API_KEY: "${{ secrets.LLM_API_KEY }}" }
       - uses: actions/upload-artifact@v4
         with: { name: eval-reports, path: eval/reports }
   web:
