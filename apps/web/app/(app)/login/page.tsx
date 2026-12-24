@@ -14,7 +14,7 @@ export default function Login() {
       <p className="text-sm text-zinc-500">No instruction inside a document, email or tool result can move money.</p>
       <form className="space-y-3" onSubmit={async (e) => {
         e.preventDefault();
-        try { const { token } = await api("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }); setToken(token); r.replace("/"); }
+        try { const { token } = await api("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }); setToken(token); r.replace("/close"); }
         catch (x: any) { setErr(x.message); }
       }}>
         <input className="w-full rounded border px-3 py-2" placeholder="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />

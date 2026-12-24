@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { api, Company, companyId, setCompany, setToken, token } from "@/lib/api";
 
 const LINKS = [
-  ["/", "Close run"], ["/queue", "Approval queue"], ["/journal", "Journal & audit"], ["/attacks", "Attacks"],
+  ["/close", "Close run"], ["/queue", "Approval queue"], ["/journal", "Journal & audit"], ["/attacks", "Attacks"],
   ["/learning", "Learning"], ["/metrics", "Metrics"], ["/traces", "Traces"],
 ];
 
@@ -34,7 +34,7 @@ export default function Nav() {
         <span className="font-semibold tracking-tight">Countersign</span>
         <nav className="flex flex-wrap gap-4 text-sm">
           {LINKS.map(([href, label]) => (
-            <Link key={href} href={href} className={path === href || (href !== "/" && path.startsWith(href)) ? "font-medium text-black" : "text-zinc-500 hover:text-black"}>{label}</Link>
+            <Link key={href} href={href} className={path === href || path.startsWith(href) ? "font-medium text-black" : "text-zinc-500 hover:text-black"}>{label}</Link>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-3 text-sm">
