@@ -422,3 +422,18 @@ class FeedSnapshot(Base):
     row_count: Mapped[int] = mapped_column(Integer)
     rows: Mapped[list] = mapped_column(JsonCol)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class RegisteredAgent(Base):
+    """An agent registered by a workspace. Identity and declared capabilities only: it never gets ledger access (agents propose, the Gate decides)."""
+    __tablename__ = "registered_agents"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    company_id: Mapped[str] = mapped_column(ForeignKey("companies.id"), index=True)
+    name: Mapped[str] = mapped_column(String(80))
+    summary: Mapped[str] = mapped_column(String(300))
+    proposes: Mapped[list] = mapped_column(JsonCol)
+    tools: Mapped[list] = mapped_column(JsonCol)
+    owner_user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    status: Mapped[str] = mapped_column(String(12), default="registered")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    __table_args__ = (UniqueConstraint("company_id", "name"),)

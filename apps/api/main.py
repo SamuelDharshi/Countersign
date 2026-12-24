@@ -11,7 +11,8 @@ from sqlalchemy.orm import Session
 from apps.api.auth import Principal, db, make_token, need, principal, verify_password
 from core import audit
 from core.config import validate_or_exit
-from core.db.models import CloseRun, Company, JournalEntry, Membership, Payment, SourceDocument, User
+from core.agents import registry as agent_registry
+from core.db.models import CloseRun, Company, JournalEntry, Membership, Payment, RegisteredAgent, SourceDocument, User
 from core.gate.service import GateError, decide
 from core.learning import experience
 from core.proposals import ProposalIn
@@ -345,3 +346,51 @@ def add_member(cid: str, b: Member, p: Principal = Depends(principal)):
         raise HTTPException(404, "no such user (create it with python -m apps.api.cli create-user)")
     p.session.add(Membership(user_id=u.id, company_id=cid, role=b.role))
     return {"ok": True}
+
+
+# ---------------------------------------------------------------- agent marketplace
+@app.get("/api/agents/catalog")
+def agent_catalog():
+    """Public: the built-in agents and what a registration may declare. Nothing company-specific."""
+    return {"agents": agent_registry.BUILTIN, "tools": list(agent_registry.TOOLS), "proposal_kinds": list(agent_registry.PROPOSAL_KINDS)}
+
+
+def _agent_out(a: RegisteredAgent) -> dict:
+    return {"id": a.id, "name": a.name, "kind": "custom", "summary": a.summary, "proposes": a.proposes, "tools": a.tools,
+            "builtin": False, "status": a.status, "owner": a.owner_user_id, "created_at": a.created_at.isoformat()}
+
+
+@app.get("/api/companies/{cid}/agents")
+def list_registered_agents(cid: str, p: Principal = Depends(principal)):
+    need(p, cid)
+    rows = p.session.execute(select(RegisteredAgent).where(RegisteredAgent.company_id == cid).order_by(RegisteredAgent.created_at.desc())).scalars().all()
+    return [_agent_out(a) for a in rows]
+
+
+class NewAgent(BaseModel):
+    name: str
+    summary: str
+    proposes: list[str] = []
+    tools: list[str] = []
+
+
+@app.post("/api/companies/{cid}/agents", status_code=201)
+def register_agent(cid: str, b: NewAgent, p: Principal = Depends(principal)):
+    need(p, cid, "controller", "clerk")
+    name, summary = b.name.strip(), b.summary.strip()
+    if not 2 <= len(name) <= 80:
+        raise HTTPException(422, "name must be 2 to 80 characters")
+    if not 1 <= len(summary) <= 300:
+        raise HTTPException(422, "summary must be 1 to 300 characters")
+    bad_kinds = sorted(set(b.proposes) - set(agent_registry.PROPOSAL_KINDS))
+    bad_tools = sorted(set(b.tools) - set(agent_registry.TOOLS))
+    if bad_kinds or bad_tools:
+        raise HTTPException(422, f"unknown proposal kinds {bad_kinds} or read-only tools {bad_tools}; see /api/agents/catalog")
+    if name.lower() in {a["name"].lower() for a in agent_registry.BUILTIN}:
+        raise HTTPException(409, f"{name!r} is a built-in agent name")
+    if p.session.execute(select(RegisteredAgent).where(RegisteredAgent.company_id == cid, RegisteredAgent.name == name)).scalar_one_or_none() is not None:
+        raise HTTPException(409, f"an agent named {name!r} is already registered in this workspace")
+    a = RegisteredAgent(company_id=cid, name=name, summary=summary, proposes=sorted(set(b.proposes)), tools=sorted(set(b.tools)), owner_user_id=p.user.id)
+    p.session.add(a)
+    p.session.flush()
+    return _agent_out(a)
