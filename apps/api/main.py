@@ -10,9 +10,18 @@ from sqlalchemy.orm import Session
 
 from apps.api.auth import Principal, db, make_token, need, principal, verify_password
 from core import audit
-from core.config import validate_or_exit
 from core.agents import registry as agent_registry
-from core.db.models import CloseRun, Company, JournalEntry, Membership, Payment, RegisteredAgent, SourceDocument, User
+from core.config import validate_or_exit
+from core.db.models import (
+    CloseRun,
+    Company,
+    JournalEntry,
+    Membership,
+    Payment,
+    RegisteredAgent,
+    SourceDocument,
+    User,
+)
 from core.gate.service import GateError, decide
 from core.learning import experience
 from core.proposals import ProposalIn
