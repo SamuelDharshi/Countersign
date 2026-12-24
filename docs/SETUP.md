@@ -26,7 +26,7 @@ Run a close from the CLI (needs `LLM_*`; without them Accruals/Auditor are rerou
 ## Tests and evaluation
 ```bash
 make test            # unit tests: pure logic on real recorded data (Gate rules, DSL, admission maths, eval maths, parsers)
-make integration     # real Postgres / FX API (+ Redis, Tesseract, LLM when configured; missing ones FAIL with the exact message in docs/NEEDS.md)
+make integration     # run with DATABASE_URL pointing at a separate database named *_test (enforced; migrate + seed it first). Real Postgres / FX API (+ Redis, Tesseract, LLM when configured; missing ones FAIL with the exact message in docs/NEEDS.md)
 make typecheck lint  # mypy (deterministic packages) + ruff
 make seal-verify     # refuses on any sealed-corpus hash mismatch
 make eval            # reproduces every reported number into eval/reports/*.json and eval/reports/summary.md

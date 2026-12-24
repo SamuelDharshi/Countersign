@@ -1,6 +1,7 @@
 PY=.venv/Scripts/python
 .PHONY: test lint integration seed db-local needs eval
 test: ; $(PY) -m pytest -q
+# DATABASE_URL must point at a database whose name ends in _test (enforced), so tests never pollute the eval DB.
 integration: ; $(PY) -m pytest -q -m integration
 lint: ; $(PY) -m ruff check core apps tests scripts
 db-local: ; $(PY) scripts/db_local.py
