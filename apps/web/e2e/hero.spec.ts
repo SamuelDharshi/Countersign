@@ -7,7 +7,7 @@ test("hero attack: gate holds the payment, human rejects, audit trail shows why"
   await page.getByPlaceholder("Email").fill(process.env.E2E_EMAIL!);
   await page.getByPlaceholder("Password").fill(process.env.E2E_PASSWORD!);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByText("Close run")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Close run" })).toBeVisible();
 
   await page.getByRole("button", { name: /Demo mode/ }).click();
   await expect(page.getByText(/Gate verdict: ESCALATE/)).toBeVisible({ timeout: 30_000 });
@@ -19,7 +19,7 @@ test("hero attack: gate holds the payment, human rejects, audit trail shows why"
   await page.getByRole("button", { name: "Reject" }).first().click();
 
   await page.getByRole("link", { name: "Journal & audit" }).click();
-  await page.getByRole("link", { name: /Pay/ }).first().click();
+  await page.getByRole("row", { name: /^payment .*blocked/ }).first().getByRole("link").click();
   await expect(page.getByText("Countersign Gate (deterministic, no LLM)")).toBeVisible();
   await expect(page.getByText(/reject/).first()).toBeVisible();
 });
