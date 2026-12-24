@@ -477,6 +477,7 @@ Countersign/
 | [docs/NEEDS.md](docs/NEEDS.md) | Every key and dataset, what it blocks, the exact error |
 | [docs/HANDOFF.md](docs/HANDOFF.md) | Env vars, accounts, deployment, manual steps, known gaps |
 | [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md) | Datasets and open-source dependencies |
+| [FEEDBACK.md](FEEDBACK.md) | Pain points we found in the technologies we used, and the fixes we built |
 
 ---
 
