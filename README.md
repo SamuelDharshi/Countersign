@@ -490,7 +490,7 @@ Stated plainly, because an honest list is more useful than a polished one:
 * **Registered agents are identity only.** There is no runtime yet for an external agent to submit proposals.
 * One subtle drift case (a ×10 scale change) is below the detector's threshold and is reported as a miss.
 * The synthetic company adds one Accounts Payable account (201000) because the public ledger it is built on has no liability accounts.
-* `core/agents` and `apps/api` are not yet covered by the type checker.
+* The ORM models and the test suite are not covered by the type checker (everything else is; see `make typecheck`).
 * The Docker images and the public deployment have not been exercised in this environment.
 
 Datasets and licences are listed in [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md). The licence of the public ledger is not yet verified.

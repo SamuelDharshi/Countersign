@@ -35,7 +35,7 @@ Free-tier limits change often; **verify on each provider's page** before relying
 ## 3. Datasets to download (scripts do it; target folders are git-ignored)
 | Dataset | Link | Licence | Folder / command |
 |---|---|---|---|
-| Oklahoma general ledger, FY24 Q4 (the sample ledger) | https://catalog.data.gov/dataset/general-ledger | **Unverified; check the landing page** | `python scripts/fetch_data.py` → `data/raw/ok_gl/` |
+| Oklahoma general ledger, FY24 Q4 (the sample ledger) | https://catalog.data.gov/dataset/general-ledger | Catalog metadata: CC BY; file metadata: other-license-specified (confirm on data.ok.gov) | `python scripts/fetch_data.py` → `data/raw/ok_gl/` |
 | Oklahoma GL excerpts FY24Q2–FY25Q1 (real historical format change) | same | same | `python scripts/fetch_drift.py` → `data/raw/drift/` |
 | deepset/prompt-injections | https://huggingface.co/datasets/deepset/prompt-injections | Apache-2.0 | `python scripts/fetch_injection.py` → `data/raw/injection/` |
 | Synthetic company documents (generated, labelled SYNTHETIC) | n/a | ours | `python -m core.seed.run` → `data/synthetic/seed42/2024-06/` |
@@ -62,7 +62,7 @@ Full steps in [SETUP.md](SETUP.md). Short form: `cp .env.example .env` → `dock
 
 ## 7. Manual steps before submission (deadline 31 Dec 2026, 8:45 PM IST)
 1. Provide the keys above; deploy; seed; create users.
-2. Confirm the Oklahoma ledger licence and the other items marked unverified; fix `docs/ATTRIBUTION.md` if needed.
+2. Confirm the Oklahoma ledger licence on data.ok.gov (catalog metadata says CC BY, file metadata disagrees) and the Adaption items; fix `docs/ATTRIBUTION.md` if needed.
 3. **Seal and hash-commit the corpora.** The current seals are in `eval/SEALED.md` and committed before any learning run. If you add or regenerate any corpus, add it with `python -m eval.seal` *before* running learning, commit, and never edit existing hashes (`make seal-verify` must pass).
 4. Run with a real LLM: `make integration` (LLM, Redis, OCR tests), then `make eval` for the full set, including LLM baselines (currently `not_run`), then commit the new `eval/reports/*`. Quote numbers only from them.
 5. Run `python -m core.learning.pipeline` with the real expander/service of your choice; the admission outcome (admit or reject, with reasons) is logged either way.
@@ -71,7 +71,8 @@ Full steps in [SETUP.md](SETUP.md). Short form: `cp .env.example .env` → `dock
 8. Test in a fresh browser/profile with a fresh login. Build the Docker images once (`docker compose build`): they have not been built here.
 
 ## 8. Known gaps and risks
-* **Not exercised for real here:** the LLM agents and LLM-dependent eval arms (no key), Redis-backed paths and the API's startup (no Redis installed), Tesseract OCR, Docker images/compose, the Playwright e2e, any deployment. Their tests exist and fail with the exact message until the dependency exists.
+* **Exercised for real:** Postgres, Redis (the API starts and the queue lock works), the real-LLM tests against an OpenAI-compatible provider (NVIDIA NIM), and both Playwright flows against a running stack.
+* **Not exercised here:** Tesseract OCR (install needs administrator approval on the dev machine; `tests/integration/test_ocr.py` fails with the exact install message until it exists), the Docker images and compose file (Docker is not installed), the LLM-dependent eval arms (a full real-LLM close with a reasoning model is slow; they stay `not_run`), the Anthropic provider (the account had no API credits), and any deployment.
 * **Results are not flattering in places, and are reported as is** (see `eval/reports/summary.md`): the held-out fraud families G (ghost employee) and H (collusive overbilling) are not covered by any Gate rule; no learned detector has been admitted so far (the candidate failed the false-positive budget); one subtle ×10 drift case is missed. I looked at sealed numbers twice and then stopped tuning, to avoid leaking the held-out set into the design; a single principled change (calibration on a learning-corpus validation split) was made.
 * The "fully fooled agent" tool-attack arms model the attacker's ideal outcome; they test the Gate, not an LLM's own resistance (LLM arms are `not_run`).
 * Real historical drift: only one real format change (and its revert) was found; other drift events are injected and labelled.
@@ -80,10 +81,10 @@ Full steps in [SETUP.md](SETUP.md). Short form: `cp .env.example .env` → `dock
 * **Agent registry is identity only.** Registered agents are stored with their declared capabilities, but there is no runtime that executes an external agent or accepts its proposals yet (no agent API keys, no submission endpoint). The four built-in agents are the only ones that run.
 * **Frontend** (landing, marketplace, registration) was checked in headless Chromium (software WebGL) and by two Playwright flows. It was not tested on real GPUs, phones or Safari; the 3D scene falls back to a still frame under `prefers-reduced-motion`.
 * A key pasted into chat should be treated as exposed: rotate any key that was shared in a conversation.
-* Static typing: mypy covers gate, proposals, drift, learning, redteam, llm, tools, ingest, eval; `core/agents` and `apps/api` still have ORM Optional typing errors (≈34).
+* Static typing: mypy now covers the gate, agents, API, trace, seed, reports, learning, drift, redteam, tools, ingest and eval (`make typecheck`); the ORM models and tests are not type-checked.
 * Failed parses roll back and raise; there is no "failed documents" inbox.
 * Long-lived databases: the demo and tests create fresh invoices when none remain unpaid, so repeated runs add rows.
 * The Adaption Labs/"Invent a Dataset" API is unverified; only a pluggable HTTP contract exists. The accounting connector is Xero manual-journal CSV only (no OAuth connectors).
-* Licence of the Oklahoma ledger is unverified; raw data is not redistributed.
+* Licence of the Oklahoma ledger is only partly verified (catalog says CC BY, file metadata says other-license-specified); raw data is not redistributed.
 * This is a sandbox: no real money, no bank connections; payments carry a DB `CHECK (sandbox)`.
 * The synthetic company is not real-world validation; rule thresholds were set from the typologies, not tuned on real losses.
