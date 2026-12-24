@@ -1,5 +1,5 @@
 {
-  "admitted": 0,
+  "admitted": 1,
   "decisions": [
     {
       "candidate_fpr": 0.02058319039451115,
@@ -12,14 +12,89 @@
       ],
       "status": "rejected",
       "version": 1
+    },
+    {
+      "candidate_fpr": 0.0274442538593482,
+      "candidate_heldout_recall": 0.105,
+      "current_heldout_recall": 0.0,
+      "n_synthetic": 32,
+      "n_train": 1867,
+      "reasons": [
+        "false-positive rate 0.027 exceeds budget 0.020"
+      ],
+      "status": "rejected",
+      "version": 2
+    },
+    {
+      "candidate_fpr": 0.0274442538593482,
+      "candidate_heldout_recall": 0.13,
+      "current_heldout_recall": 0.0,
+      "n_synthetic": 48,
+      "n_train": 1884,
+      "reasons": [
+        "false-positive rate 0.027 exceeds budget 0.020"
+      ],
+      "status": "rejected",
+      "version": 3
+    },
+    {
+      "candidate_fpr": 0.018867924528301886,
+      "candidate_heldout_recall": 0.1,
+      "current_heldout_recall": 0.0,
+      "n_synthetic": 64,
+      "n_train": 1901,
+      "reasons": [
+        "beats current on sealed held-out set; within FPR budget; no regression on any earlier family"
+      ],
+      "status": "admitted",
+      "version": 4
+    },
+    {
+      "candidate_fpr": 0.024013722126929673,
+      "candidate_heldout_recall": 0.1,
+      "current_heldout_recall": 0.1,
+      "n_synthetic": 80,
+      "n_train": 1918,
+      "reasons": [
+        "no gain on sealed held-out set: candidate recall 0.100 <= current 0.100",
+        "false-positive rate 0.024 exceeds budget 0.020"
+      ],
+      "status": "rejected",
+      "version": 5
+    },
+    {
+      "candidate_fpr": 0.025728987993138937,
+      "candidate_heldout_recall": 0.1,
+      "current_heldout_recall": 0.1,
+      "n_synthetic": 96,
+      "n_train": 1935,
+      "reasons": [
+        "no gain on sealed held-out set: candidate recall 0.100 <= current 0.100",
+        "false-positive rate 0.026 exceeds budget 0.020"
+      ],
+      "status": "rejected",
+      "version": 6
+    },
+    {
+      "candidate_fpr": 0.03430531732418525,
+      "candidate_heldout_recall": 0.1,
+      "current_heldout_recall": 0.1,
+      "n_synthetic": 112,
+      "n_train": 1952,
+      "reasons": [
+        "no gain on sealed held-out set: candidate recall 0.100 <= current 0.100",
+        "false-positive rate 0.034 exceeds budget 0.020"
+      ],
+      "status": "rejected",
+      "version": 7
     }
   ],
-  "detector_candidates": 1,
-  "experience_records": 3,
+  "detector_candidates": 7,
+  "experience_records": 9,
   "regressions_after_admission": 0,
-  "rejected": 1,
+  "rejected": 6,
   "repair_skills": {
-    "admitted": 1,
-    "rejected": 1
+    "admitted": 7,
+    "rejected": 7
   }
 }
