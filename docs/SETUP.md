@@ -40,8 +40,8 @@ Public: `/` (landing, 3D scroll scene), `/agents` (agent marketplace), `/agents/
 Dashboard (needs sign-in): `/close`, `/queue`, `/journal`, `/attacks`, `/learning`, `/metrics`, `/traces`.
 Registering an agent records its identity and declared read-only tools. It grants no ledger access; every agent only proposes and the Gate decides.
 
-## Using an OpenAI-compatible LLM (e.g. NVIDIA NIM)
-`LLM_PROVIDER=openai`, `LLM_BASE_URL=https://integrate.api.nvidia.com/v1`, `LLM_MODEL=<a chat model id from GET /v1/models>`, `LLM_API_KEY=<key from build.nvidia.com>`.
+## LLM: NVIDIA NIM
+The only supported LLM is NVIDIA NIM (OpenAI-compatible). `LLM_BASE_URL` defaults to `https://integrate.api.nvidia.com/v1`; set `LLM_MODEL=<a chat model id from GET /v1/models>`, `LLM_API_KEY=<key from build.nvidia.com>`.
 Reasoning models are slow (tens of seconds per call), so a full close takes a long time. Never paste a key into chat or commit it; `.env` is git-ignored.
 
 ## Keeping Redis alive on Windows (WSL)

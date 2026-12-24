@@ -11,4 +11,4 @@ Python: FastAPI, Uvicorn, Pydantic, SQLAlchemy, Alembic, psycopg, LangGraph (+ c
 ofxparse, ReportLab, scikit-learn, NumPy, PyJWT, python-multipart, pgserver (dev: bundled PostgreSQL), pytest, ruff, mypy, PyYAML.
 Web: Next.js, React, Tailwind CSS, TypeScript, Playwright. Infrastructure: PostgreSQL, Redis, Docker. Each is used under its own licence; see the package metadata.
 ## Models
-The hosted LLM is whichever `LLM_PROVIDER`/`LLM_MODEL` you configure (none is bundled). The detector is trained in-repo with scikit-learn.
+The hosted LLM is the NVIDIA NIM model named in `LLM_MODEL` (none is bundled). The detector is trained in-repo with scikit-learn.

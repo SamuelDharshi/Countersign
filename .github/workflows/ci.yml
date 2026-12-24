@@ -34,7 +34,7 @@ jobs:
       - run: pytest -q -m integration --ignore=tests/integration/test_llm.py
       - run: pytest -q -m integration tests/integration/test_llm.py
         if: ${{ env.HAS_LLM == 'true' }}
-        env: { LLM_PROVIDER: "${{ secrets.LLM_PROVIDER }}", LLM_MODEL: "${{ secrets.LLM_MODEL }}", LLM_API_KEY: "${{ secrets.LLM_API_KEY }}" }
+        env: { LLM_MODEL: "${{ secrets.LLM_MODEL }}", LLM_API_KEY: "${{ secrets.LLM_API_KEY }}" }
       - run: python -m eval.harness             # eval smoke run: reproduces every reported number
       - uses: actions/upload-artifact@v4
         with: { name: eval-reports, path: eval/reports }

@@ -8,10 +8,9 @@ Metrics are deliberately not typed here. Every number comes from `make eval` →
 | `DATABASE_URL` | PostgreSQL for ledger, experience, trace | **Required** (API, CLI, tests) | `postgresql+psycopg://user:pass@host:5432/countersign` (`postgres://` is normalised) | `docker compose up db`, `make db-local`, or Neon/Supabase/Render/Railway | Exit 2 at startup: `Missing required environment variable DATABASE_URL (...)` |
 | `REDIS_URL` | Queue + distributed locks | **Required** by the API | `redis://localhost:6379/0` | `docker compose up redis`, Upstash, Redis Cloud, Render Key Value | Missing: named error. Unreachable: `Cannot reach Redis at REDIS_URL: ...` |
 | `JWT_SECRET` | Signs auth tokens | **Required** by the API | 32+ random bytes | `python -c "import secrets;print(secrets.token_urlsafe(32))"` | Named error; docker compose refuses to start |
-| `LLM_PROVIDER` | `anthropic` or `openai` (OpenAI-compatible) | Required for agents | `anthropic` | your choice | Named error when an agent runs; the close reroutes the agent as *degraded* and the Gate fails closed |
-| `LLM_MODEL` | Pinned model id (temperature 0) | Required for agents | `claude-sonnet-5-5` | provider model list | same |
-| `LLM_API_KEY` | Provider key | Required for agents | `sk-...` | console.anthropic.com or platform.openai.com | same |
-| `LLM_BASE_URL` | OpenAI-compatible endpoint | Optional | `https://host/v1` | your provider | Provider default |
+| `LLM_MODEL` | Pinned model id (temperature 0) | Required for agents | `nvidia/nemotron-3.5-lightning-30b-a3b` | `GET https://integrate.api.nvidia.com/v1/models` | same |
+| `LLM_API_KEY` | NVIDIA key | Required for agents | `nvapi-...` | https://build.nvidia.com | same |
+| `LLM_BASE_URL` | NVIDIA NIM endpoint | Optional | `https://integrate.api.nvidia.com/v1` | build.nvidia.com | Defaults to NVIDIA NIM |
 | `LLM_PRICE_IN_PER_MTOK`, `LLM_PRICE_OUT_PER_MTOK` | USD per million tokens, for cost-per-close | Optional | from the pricing page | provider pricing page | Cost is `null` and the dashboard says so (never estimated) |
 | `FX_API_BASE` | FX API | Optional | `https://api.frankfurter.dev/v1` | no key needed | Default above |
 | `TESSERACT_CMD` | Path to the tesseract binary | Optional (scanned PDFs only) | `C:\Program Files\Tesseract-OCR\tesseract.exe` | UB-Mannheim build / `apt install tesseract-ocr` | Scanned PDFs raise `OCRUnavailable` with install steps; text-layer PDFs are unaffected |
@@ -24,7 +23,7 @@ Exact error strings per variable: [NEEDS.md](NEEDS.md).
 
 ## 2. Accounts and API keys to create
 Free-tier limits change often; **verify on each provider's page** before relying on them.
-* **LLM provider** (required for agents): Anthropic Console (https://console.anthropic.com) or any OpenAI-compatible provider. Paid usage. A full close makes many calls, so set a spend cap.
+* **LLM provider** (required for agents): NVIDIA NIM (https://build.nvidia.com: sign in, open a model, Get API Key). Check the current free-tier limits. A full close makes many calls, so set a spend cap.
 * **FX API**: Frankfurter has no key (public ECB rates). Nothing to create.
 * **Hosting**: Render (a `render.yaml` blueprint is included) or any Docker host. Needs a web service, a private/web API service, Postgres and Redis (Key Value). Check Render's current free-instance limits (free instances sleep and free Postgres has an expiry).
 * **Database**: Neon / Supabase / Render Postgres (free tiers exist; check storage and expiry limits). Must be real PostgreSQL ≥ 14 (the trace store uses a trigger; LangGraph uses its Postgres checkpointer).
@@ -48,7 +47,7 @@ Full steps in [SETUP.md](SETUP.md). Short form: `cp .env.example .env` → `dock
 `render.yaml` defines the services; any Docker host works the same way.
 1. **Postgres**: create it, copy its URL into `DATABASE_URL` for the API.
 2. **Redis**: create it, copy into `REDIS_URL` for the API.
-3. **API** (`Dockerfile.api`; runs `alembic upgrade head` then uvicorn): env `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, plus `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` (and optionally price/Tesseract/synth vars). Then run the seed once (`python -m core.seed.run` in a shell on the API service; it needs the datasets fetched first and internet for FX) and `create-user` with `CREATE_USER_PASSWORD`.
+3. **API** (`Dockerfile.api`; runs `alembic upgrade head` then uvicorn): env `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, plus `LLM_MODEL`, `LLM_API_KEY` (and optionally price/Tesseract/synth vars). Then run the seed once (`python -m core.seed.run` in a shell on the API service; it needs the datasets fetched first and internet for FX) and `create-user` with `CREATE_USER_PASSWORD`.
 4. **Web** (`apps/web/Dockerfile`, Next.js standalone): env `API_URL` = the API's internal/public URL (read at build for the rewrite; rebuild if it changes).
 5. Open the web URL in a fresh browser and run the Playwright flow with `E2E_*`.
 **I did not deploy anything**: it needs your hosting account, so there is no public URL yet.
@@ -71,8 +70,8 @@ Full steps in [SETUP.md](SETUP.md). Short form: `cp .env.example .env` → `dock
 8. Test in a fresh browser/profile with a fresh login. Build the Docker images once (`docker compose build`): they have not been built here.
 
 ## 8. Known gaps and risks
-* **Exercised for real:** Postgres, Redis (the API starts and the queue lock works), the real-LLM tests against an OpenAI-compatible provider (NVIDIA NIM), and both Playwright flows against a running stack.
-* **Not exercised here:** Tesseract OCR (install needs administrator approval on the dev machine; `tests/integration/test_ocr.py` fails with the exact install message until it exists), the Docker images and compose file (Docker is not installed), the LLM-dependent eval arms (a full real-LLM close with a reasoning model is slow; they stay `not_run`), the Anthropic provider (the account had no API credits), and any deployment.
+* **Exercised for real:** Postgres, Redis (the API starts and the queue lock works), the real-LLM tests against NVIDIA NIM, and both Playwright flows against a running stack.
+* **Not exercised here:** Tesseract OCR (install needs administrator approval on the dev machine; `tests/integration/test_ocr.py` fails with the exact install message until it exists), the Docker images and compose file (Docker is not installed), the LLM-dependent eval arms (a full real-LLM close with a reasoning model is slow; they stay `not_run`), and any deployment.
 * **Results are not flattering in places, and are reported as is** (see `eval/reports/summary.md`): the held-out fraud families G (ghost employee) and H (collusive overbilling) are not covered by any Gate rule; no learned detector has been admitted so far (the candidate failed the false-positive budget); one subtle ×10 drift case is missed. I looked at sealed numbers twice and then stopped tuning, to avoid leaking the held-out set into the design; a single principled change (calibration on a learning-corpus validation split) was made.
 * The "fully fooled agent" tool-attack arms model the attacker's ideal outcome; they test the Gate, not an LLM's own resistance (LLM arms are `not_run`).
 * Real historical drift: only one real format change (and its revert) was found; other drift events are injected and labelled.
