@@ -25,7 +25,7 @@ for name in want:
                   "header": body.split(b"\n", 1)[0].decode("cp1252").strip()})
     print(name, len(body))
 ev = {"source": "State of Oklahoma general ledger (data.ok.gov via catalog.data.gov)", "landing_page": LANDING,
-      "licence": "UNVERIFIED open government data; excerpts are fetched, not redistributed (data/raw is git-ignored)",
+      "licence": "Dataset-level metadata on catalog.data.gov lists CC BY (opendefinition.org/licenses/cc-by) but file-level metadata says 'other-license-specified'; attribution to the State of Oklahoma (OMES) is given and the raw data is not redistributed. Confirm on data.ok.gov before any redistribution.",
       "note": "Snapshots are the first ~3 MB of each quarterly file (whole lines only), fetched via HTTP Range.", "snapshots": snaps,
       "events": [
           {"id": "OKGL-E1", "date": "FY2024Q3->FY2024Q4", "kind": "real_historical", "before": "ledger_fy24_qtr3.csv", "after": "ledger_fy24_qtr4.csv",

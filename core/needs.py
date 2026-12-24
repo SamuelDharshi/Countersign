@@ -5,7 +5,7 @@ from core.config import REGISTRY
 
 EXTRA = [
     ("Dataset: Oklahoma general ledger CSV (public sample ledger)", "data/raw/ok_gl/ledger_fy24_qtr4.csv",
-     "`python scripts/fetch_data.py` (source https://catalog.data.gov/dataset/general-ledger; licence UNVERIFIED, see data/DATASETS.json)",
+     "`python scripts/fetch_data.py` (source https://catalog.data.gov/dataset/general-ledger; licence: catalog says CC BY, file metadata says other-license-specified, see data/DATASETS.json)",
      "synthetic company seed (`python -m core.seed.run`), ledger profile rebuild", "tests/integration/* that need the seeded company",
      "Missing dataset data/raw/ok_gl/ledger_fy24_qtr4.csv. Run: python scripts/fetch_data.py (see docs/NEEDS.md)"),
     ("Dataset: synthetic company documents (generated)", "data/synthetic/seed42/2024-06/",
