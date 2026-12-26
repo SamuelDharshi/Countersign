@@ -1,4 +1,5 @@
 "use client";
+import { ListChecks } from "lucide-react";
 import { useState } from "react";
 import { api } from "@/lib/api";
 import { Badge, Card, Err, Page, useApi, useCompany } from "@/components/ui";
@@ -19,19 +20,19 @@ export default function ClosePage() {
   const last = events.length ? new Date(events[events.length - 1].at).getTime() : null;
 
   return (
-    <Page title="Close run">
+    <Page title="Close run" subtitle="Run the month-end close and watch each agent step." icon={ListChecks}>
       <Err error={closes.error ?? replay.error ?? msg} />
       <div className="flex flex-wrap gap-2">
-        <button className="rounded bg-black px-3 py-2 text-sm text-white" onClick={() => api(`/companies/${cid}/closes`, { method: "POST", body: JSON.stringify({ period: "2024-06" }) }).then(() => { setMsg(null); closes.reload(); }).catch((e) => setMsg(e.message))}>Start close (2024-06)</button>
-        <button className="rounded border border-black px-3 py-2 text-sm" onClick={() => api(`/companies/${cid}/demo?seed=7`, { method: "POST" }).then(setDemo).catch((e) => setMsg(e.message))}>Simulate vendor fraud</button>
+        <button className="btn btn-primary" onClick={() => api(`/companies/${cid}/closes`, { method: "POST", body: JSON.stringify({ period: "2024-06" }) }).then(() => { setMsg(null); closes.reload(); }).catch((e) => setMsg(e.message))}>Start close (2024-06)</button>
+        <button className="btn btn-ghost" onClick={() => api(`/companies/${cid}/demo?seed=7`, { method: "POST" }).then(setDemo).catch((e) => setMsg(e.message))}>Simulate vendor fraud</button>
       </div>
       {demo && (
         <Card title="Attack simulation: every step runs real code">
           <ol className="space-y-2 text-sm">
             {demo.steps.map((s: any) => (
               <li key={s.step} className="flex gap-2"><Badge>{s.status}</Badge><div><b>{s.step}</b>: {s.detail}
-                {s.payment_id && <> <a className="underline" href={`/journal/payment/${s.payment_id}`}>Open audit trail</a></>}
-                {s.auditor && <div className="text-zinc-500">Auditor: {s.auditor.status} ({s.auditor.reason})</div>}</div></li>
+                {s.payment_id && <> <a className="text-accent underline-offset-2 hover:underline" href={`/journal/payment/${s.payment_id}`}>Open audit trail</a></>}
+                {s.auditor && <div className="text-muted">Auditor: {s.auditor.status} ({s.auditor.reason})</div>}</div></li>
             ))}
           </ol>
         </Card>
@@ -40,24 +41,24 @@ export default function ClosePage() {
         <Card title="Runs">
           <ul className="space-y-1 text-sm">
             {(closes.data ?? []).map((c) => (
-              <li key={c.id}><button className={`w-full rounded px-2 py-1 text-left hover:bg-zinc-100 ${c.id === run ? "bg-zinc-100" : ""}`} onClick={() => setSel(c.id)}>
-                {c.period} · <Badge>{c.status}</Badge> <span className="text-zinc-500">{c.id.slice(0, 6)}</span></button></li>
+              <li key={c.id}><button className={`w-full rounded px-2 py-1 text-left hover:bg-ink-3 ${c.id === run ? "bg-ink-3" : ""}`} onClick={() => setSel(c.id)}>
+                {c.period} · <Badge>{c.status}</Badge> <span className="text-muted">{c.id.slice(0, 6)}</span></button></li>
             ))}
-            {!closes.data?.length && <li className="text-zinc-500">No closes yet.</li>}
+            {!closes.data?.length && <li className="text-muted">No closes yet.</li>}
           </ul>
         </Card>
         <div className="space-y-4 md:col-span-2">
-          <Card title="Task graph" right={cur && <span className="text-sm text-zinc-500">elapsed {started && last ? `${((last - started) / 1000).toFixed(1)}s` : "-"} · tokens {replay.data?.tokens ?? 0}</span>}>
+          <Card title="Task graph" right={cur && <span className="text-sm text-muted">elapsed {started && last ? `${((last - started) / 1000).toFixed(1)}s` : "-"} · tokens {replay.data?.tokens ?? 0}</span>}>
             <div className="flex flex-wrap items-center gap-2">
               {NODES.map((n, i) => {
                 const st = replay.data?.nodes?.[n];
                 return (
                   <div key={n} className="flex items-center gap-2">
-                    <div className="rounded-lg border bg-white px-3 py-2 text-center text-sm">
+                    <div className="rounded-xl border bg-white px-3.5 py-2.5 text-center text-sm shadow-sm">
                       <div className="font-medium">{n}</div><Badge>{st?.status ?? "pending"}</Badge>
                       {st?.attempts > 1 && <div className="text-xs text-amber-700">attempt {st.attempts}</div>}
                     </div>
-                    {i < NODES.length - 1 && <span className="text-zinc-300">→</span>}
+                    {i < NODES.length - 1 && <span className="text-muted">→</span>}
                   </div>
                 );
               })}
