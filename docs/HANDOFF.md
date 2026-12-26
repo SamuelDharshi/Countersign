@@ -70,8 +70,8 @@ Full steps in [SETUP.md](SETUP.md). Short form: `cp .env.example .env` → `dock
 8. Test in a fresh browser/profile with a fresh login. Build the Docker images once (`docker compose build`): they have not been built here.
 
 ## 8. Known gaps and risks
-* **Exercised for real:** Postgres, Redis (the API starts and the queue lock works), the real-LLM tests against NVIDIA NIM, and both Playwright flows against a running stack.
-* **Not exercised here:** Tesseract OCR (install needs administrator approval on the dev machine; `tests/integration/test_ocr.py` fails with the exact install message until it exists), the Docker images and compose file (Docker is not installed), the LLM-dependent eval arms (a full real-LLM close with a reasoning model is slow; they stay `not_run`), and any deployment.
+* **Exercised for real:** Tesseract OCR (the integration test passes with Tesseract 5.4), Postgres, Redis (the API starts and the queue lock works), the real-LLM tests against NVIDIA NIM, and both Playwright flows against a running stack.
+* **Not exercised here:** the Docker images and compose file (Docker is not installed), the LLM-dependent eval arms (a full real-LLM close with a reasoning model is slow; they stay `not_run`), and any deployment.
 * **Results are not flattering in places, and are reported as is** (see `eval/reports/summary.md`): the held-out fraud families G (ghost employee) and H (collusive overbilling) are not covered by any Gate rule; no learned detector has been admitted so far (the candidate failed the false-positive budget); one subtle ×10 drift case is missed. I looked at sealed numbers twice and then stopped tuning, to avoid leaking the held-out set into the design; a single principled change (calibration on a learning-corpus validation split) was made.
 * The "fully fooled agent" tool-attack arms model the attacker's ideal outcome; they test the Gate, not an LLM's own resistance (LLM arms are `not_run`).
 * Real historical drift: only one real format change (and its revert) was found; other drift events are injected and labelled.
