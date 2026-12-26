@@ -11,5 +11,10 @@ async function builtinAgents(): Promise<Agent[]> {
 }
 
 export default async function Home() {
-  return <Landing agents={await builtinAgents()} />;
+  // A sleeping or restarting API must not take the public landing page down: show the page and say the list is unavailable.
+  try {
+    return <Landing agents={await builtinAgents()} />;
+  } catch {
+    return <Landing agents={[]} agentsUnavailable />;
+  }
 }

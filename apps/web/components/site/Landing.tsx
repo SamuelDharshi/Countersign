@@ -20,7 +20,7 @@ const PROMISES = [
   { icon: BookCheck, title: "Sandbox ledger", text: "No bank connection. No real money moves." },
 ];
 
-export default function Landing({ agents }: { agents: Agent[] }) {
+export default function Landing({ agents, agentsUnavailable = false }: { agents: Agent[]; agentsUnavailable?: boolean }) {
   const reduced = useReducedMotion();
   const hero = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: hero, offset: ["start start", "end start"] });
@@ -72,6 +72,7 @@ export default function Landing({ agents }: { agents: Agent[] }) {
             <Link href="/agents" className="inline-flex items-center gap-2 font-sub text-accent hover:underline">See all agents <ArrowRight size={16} /></Link>
           </Reveal>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {agentsUnavailable && <p className="rounded-2xl border border-line bg-white/80 p-6 font-sub text-muted sm:col-span-2 lg:col-span-4">The agent list could not be loaded. The service may be waking up. Refresh in a moment.</p>}
             {agents.map((a, i) => <AgentCard key={a.id} agent={a} index={i} />)}
           </div>
         </section>
