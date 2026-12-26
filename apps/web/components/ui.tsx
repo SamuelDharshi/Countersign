@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import type { LucideIcon } from "lucide-react";
 import { api, companyId } from "@/lib/api";
 
 export function useCompany() {
@@ -19,31 +20,53 @@ export function useApi<T>(path: string | null, every?: number) {
   return { data, error, reload: load };
 }
 
-export function Card({ title, children, right }: { title?: string; children: React.ReactNode; right?: React.ReactNode }) {
+export function Card({ title, children, right, icon: Icon }: { title?: string; children: React.ReactNode; right?: React.ReactNode; icon?: LucideIcon }) {
   return (
-    <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-      {(title || right) && <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold text-zinc-700">{title}</h2>{right}</div>}
+    <section className="depth-card rounded-2xl border border-line bg-white/80 p-5 backdrop-blur-md">
+      {(title || right) && (
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2.5 font-display text-base font-semibold text-paper">
+            {Icon && <span className="grid size-8 place-items-center rounded-lg border border-line bg-ink-3 text-accent"><Icon size={17} strokeWidth={1.7} /></span>}
+            {title}
+          </h2>
+          {right}
+        </div>
+      )}
       {children}
     </section>
   );
 }
 
 const TONE: Record<string, string> = {
-  escalate: "bg-amber-100 text-amber-800", escalated: "bg-amber-100 text-amber-800", block: "bg-red-100 text-red-800", blocked: "bg-red-100 text-red-800",
-  approve: "bg-green-100 text-green-800", posted: "bg-green-100 text-green-800", done: "bg-green-100 text-green-800", admitted: "bg-green-100 text-green-800",
-  rejected: "bg-red-100 text-red-800", degraded: "bg-red-100 text-red-800", running: "bg-blue-100 text-blue-800", retrying: "bg-amber-100 text-amber-800",
-  pending: "bg-zinc-100 text-zinc-600", not_run: "bg-zinc-100 text-zinc-600",
+  escalate: "bg-amber-50 text-amber-800 ring-amber-200", escalated: "bg-amber-50 text-amber-800 ring-amber-200",
+  block: "bg-red-50 text-red-700 ring-red-200", blocked: "bg-red-50 text-red-700 ring-red-200",
+  approve: "bg-teal-50 text-teal-800 ring-teal-200", posted: "bg-teal-50 text-teal-800 ring-teal-200",
+  done: "bg-teal-50 text-teal-800 ring-teal-200", admitted: "bg-teal-50 text-teal-800 ring-teal-200",
+  rejected: "bg-red-50 text-red-700 ring-red-200", degraded: "bg-red-50 text-red-700 ring-red-200",
+  running: "bg-blue-50 text-blue-700 ring-blue-200", started: "bg-blue-50 text-blue-700 ring-blue-200", retrying: "bg-amber-50 text-amber-800 ring-amber-200",
+  pending: "bg-slate-100 text-slate-600 ring-slate-200", not_run: "bg-slate-100 text-slate-600 ring-slate-200",
 };
 export function Badge({ children }: { children: string }) {
-  return <span className={`rounded px-2 py-0.5 text-xs font-medium ${TONE[children] ?? "bg-zinc-100 text-zinc-700"}`}>{children}</span>;
+  return <span className={`inline-flex items-center rounded-lg px-2 py-0.5 font-sub text-xs font-medium ring-1 ring-inset ${TONE[children] ?? "bg-slate-100 text-slate-700 ring-slate-200"}`}>{children}</span>;
 }
 
 export function Err({ error }: { error: string | null }) {
-  return error ? <div className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div> : null;
+  return error ? <div className="rounded-xl border border-red-200 bg-red-50/90 p-3.5 font-sub text-sm text-red-800">{error}</div> : null;
 }
 
-export function Page({ title, children }: { title: string; children: React.ReactNode }) {
-  return <main className="mx-auto w-full max-w-7xl flex-1 space-y-4 px-4 py-6"><h1 className="text-xl font-semibold tracking-tight">{title}</h1>{children}</main>;
+export function Page({ title, subtitle, icon: Icon, children }: { title: string; subtitle?: string; icon?: LucideIcon; children: React.ReactNode }) {
+  return (
+    <main className="mx-auto w-full max-w-7xl flex-1 space-y-5 px-5 pb-16 pt-40">
+      <header className="flex items-center gap-4">
+        {Icon && <span className="grid size-12 place-items-center rounded-2xl border border-line bg-white/80 text-accent shadow-sm backdrop-blur"><Icon size={24} strokeWidth={1.6} /></span>}
+        <div>
+          <h1 className="font-hero text-4xl leading-none text-paper sm:text-5xl">{title}</h1>
+          {subtitle && <p className="mt-2 font-sub text-muted">{subtitle}</p>}
+        </div>
+      </header>
+      {children}
+    </main>
+  );
 }
 
 export const pct = (x?: { k: number; n: number; rate: number | null; ci95: (number | null)[] } | null) =>
