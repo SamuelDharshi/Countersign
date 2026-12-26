@@ -473,6 +473,7 @@ Countersign/
 |---|---|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Diagram, the gate rules, what is ours vs a library vs a model |
 | [docs/SETUP.md](docs/SETUP.md) | Run it locally with or without Docker, tests, eval |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | Deploy on Render, with a custom domain |
 | [docs/EDGE_CASES.md](docs/EDGE_CASES.md) | Timeouts, OCR failure, crashes, conflicting evidence, duplicates |
 | [docs/NEEDS.md](docs/NEEDS.md) | Every key and dataset, what it blocks, the exact error |
 | [docs/HANDOFF.md](docs/HANDOFF.md) | Env vars, accounts, deployment, manual steps, known gaps |
