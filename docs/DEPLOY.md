@@ -1,0 +1,36 @@
+# Deploy on Render (frontend at countersign.luffyy.tech)
+
+Free plan notes: free web services sleep after idle time (the first request is slow), and a free Postgres database expires after a limited time. Check Render's current limits before relying on them.
+
+## 1. Create the services
+1. Sign in at https://dashboard.render.com and connect your GitHub account.
+2. **New > Blueprint**, pick the `SamuelDharshi/Countersign` repo, branch `main`. Render reads `render.yaml` and proposes: a Postgres database, a Key Value (Redis) store, `countersign-api` and `countersign-web`.
+3. When asked for the values marked "sync: false", enter:
+   * `LLM_MODEL` — an NVIDIA NIM chat model id (see https://integrate.api.nvidia.com/v1/models)
+   * `LLM_API_KEY` — a key from https://build.nvidia.com
+   Leave them empty to deploy without the LLM; the agents then fail closed (the gate escalates everything).
+4. Press **Apply**. The first build takes several minutes. `countersign-api` runs `alembic upgrade head` at start.
+
+## 2. Seed the database and create a user (one time, from your computer)
+Free services have no shell, so run these locally against Render's database.
+1. In Render open `countersign-db` > **Connections** and copy the **External Database URL**.
+2. In a terminal in this repo (venv active):
+   ```bash
+   export DATABASE_URL="<External Database URL>?sslmode=require"   # PowerShell: $env:DATABASE_URL="..."
+   python scripts/fetch_data.py && python scripts/fetch_drift.py && python scripts/fetch_injection.py
+   python -m alembic upgrade head
+   python -m core.seed.run
+   CREATE_USER_PASSWORD='choose-a-long-password' python -m apps.api.cli create-user --email you@example.com --name You --role controller
+   ```
+   The seed needs internet (live FX rates). Do not commit or share the URL.
+
+## 3. Put the frontend on countersign.luffyy.tech
+1. Render: `countersign-web` > **Settings > Custom Domains > Add Custom Domain** > enter `countersign.luffyy.tech`.
+2. Render shows a CNAME target (like `countersign-web.onrender.com`).
+3. At the DNS provider for `luffyy.tech`, add: type `CNAME`, name/host `countersign`, value = the target Render showed. If the provider adds the domain for you, enter only `countersign`.
+4. Back in Render press **Verify**. DNS can take minutes to hours. Render then issues the HTTPS certificate on its own.
+
+## 4. Check it
+* `https://countersign.luffyy.tech` loads the landing page.
+* `https://countersign.luffyy.tech/api/health` returns ok (the web service forwards `/api` to the API service).
+* Sign in with the user from step 2, open **Close run**, press **Simulate vendor fraud**.
