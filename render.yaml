@@ -17,8 +17,7 @@ services:
       - { key: DATABASE_URL, fromDatabase: { name: countersign-db, property: connectionString } }
       - { key: REDIS_URL, fromService: { type: keyvalue, name: countersign-redis, property: connectionString } }
       - { key: JWT_SECRET, generateValue: true }
-      - { key: LLM_MODEL, sync: false }
-      - { key: LLM_API_KEY, sync: false }
+      # LLM_MODEL and LLM_API_KEY are added in the Render dashboard after the first deploy (docs/DEPLOY.md).
   - type: web
     name: countersign-web
     plan: free
@@ -26,4 +25,4 @@ services:
     dockerContext: ./apps/web
     dockerfilePath: ./apps/web/Dockerfile
     envVars:
-      - { key: API_URL, fromService: { type: web, name: countersign-api, envVarKey: RENDER_EXTERNAL_URL } }
+      - { key: API_URL, fromService: { type: web, name: countersign-api, property: hostport } }
