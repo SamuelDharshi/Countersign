@@ -47,7 +47,7 @@ Full steps in [SETUP.md](SETUP.md). Short form: `cp .env.example .env` → `dock
 `render.yaml` defines the services; any Docker host works the same way.
 1. **Postgres**: create it, copy its URL into `DATABASE_URL` for the API.
 2. **Redis**: create it, copy into `REDIS_URL` for the API.
-3. **API** (`Dockerfile.api`; runs `alembic upgrade head` then uvicorn): env `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, plus `LLM_MODEL`, `LLM_API_KEY` (and optionally price/Tesseract/synth vars). Then seed once and create a user; free services have no shell, so run those from your computer against the database's external URL. Steps are in [DEPLOY.md](DEPLOY.md).
+3. **API** (`Dockerfile`; runs `alembic upgrade head` then uvicorn): env `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, plus `LLM_MODEL`, `LLM_API_KEY` (and optionally price/Tesseract/synth vars). Then seed once and create a user; free services have no shell, so run those from your computer against the database's external URL. Steps are in [DEPLOY.md](DEPLOY.md).
 4. **Web** (`apps/web/Dockerfile`, Next.js standalone): env `API_URL` = the API's internal/public URL (read at build for the rewrite; rebuild if it changes).
 5. Open the web URL in a fresh browser and run the Playwright flow with `E2E_*`.
 **I did not deploy anything**: it needs your hosting account, so there is no public URL yet.

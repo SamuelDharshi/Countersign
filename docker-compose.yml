@@ -11,7 +11,7 @@ services:
     healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 3s, retries: 20 }
     ports: ["6379:6379"]
   api:
-    build: { context: ., dockerfile: Dockerfile.api }
+    build: { context: ., dockerfile: Dockerfile }
     depends_on: { db: { condition: service_healthy }, redis: { condition: service_healthy } }
     environment:
       DATABASE_URL: postgresql+psycopg://countersign:countersign@db:5432/countersign
@@ -27,7 +27,7 @@ services:
     ports: ["3000:3000"]
   seed:   # one-shot: docker compose --profile seed run --rm seed
     profiles: ["seed"]
-    build: { context: ., dockerfile: Dockerfile.api }
+    build: { context: ., dockerfile: Dockerfile }
     depends_on: { db: { condition: service_healthy } }
     environment: { DATABASE_URL: "postgresql+psycopg://countersign:countersign@db:5432/countersign", REDIS_URL: "redis://redis:6379/0", JWT_SECRET: "${JWT_SECRET:-seed-only}" }
     command: ["sh", "-c", "python scripts/fetch_data.py && python scripts/fetch_drift.py && python scripts/fetch_injection.py && alembic upgrade head && python -m core.seed.run"]
