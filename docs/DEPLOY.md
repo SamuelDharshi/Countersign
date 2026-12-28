@@ -5,11 +5,15 @@ Free plan notes: free web services sleep after idle time (the first request is s
 ## 1. Create the services
 1. Sign in at https://dashboard.render.com and connect your GitHub account.
 2. **New > Blueprint**, pick the `SamuelDharshi/Countersign` repo, branch `main`. Render reads `render.yaml` and proposes: a Postgres database, a Key Value (Redis) store, `countersign-api` and `countersign-web`.
-3. When asked for the values marked "sync: false", enter:
-   * `LLM_MODEL` — an NVIDIA NIM chat model id (see https://integrate.api.nvidia.com/v1/models)
-   * `LLM_API_KEY` — a key from https://build.nvidia.com
-   Leave them empty to deploy without the LLM; the agents then fail closed (the gate escalates everything).
-4. Press **Apply**. The first build takes several minutes. `countersign-api` runs `alembic upgrade head` at start.
+3. Press **Apply** (or **Manual sync** on an existing Blueprint). Nothing is prompted: the LLM values are added afterwards.
+   * Render allows one free Postgres database per account. If the sync says "cannot have more than one active free tier database", delete your other free database first (or use a paid plan).
+4. The first build takes several minutes. `countersign-api` runs `alembic upgrade head` at start.
+
+### Add the LLM values (after the services are Live)
+Open `countersign-api` > **Environment** and add:
+* `LLM_MODEL` — an NVIDIA NIM chat model id (see https://integrate.api.nvidia.com/v1/models), for example `thinkingmachines/inkling-2-mini`
+* `LLM_API_KEY` — a key from https://build.nvidia.com
+Save; Render redeploys. Without them the agents fail closed (the gate escalates everything).
 
 ## 2. Seed the database and create a user (one time, from your computer)
 Free services have no shell, so run these locally against Render's database.
