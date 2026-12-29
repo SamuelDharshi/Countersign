@@ -46,7 +46,7 @@ def run_demo(s: Session, cid: str, seed: int) -> dict:
     #    background work once a response is sent, so there the close has its own button and runs inside its own request.
     from core.agents.coordinator import run_close
     if os.environ.get("CLOSE_WAIT") == "1":
-        steps.append({"step": "close_run", "status": "available", "detail": "Press Start close for the full run (about four minutes while the agents call the model). This host stops background work after each request, so the close is not started alongside the attack."})
+        steps.append({"step": "close_run", "status": "available", "detail": "Press Start close for the full month-end run (about four minutes while the agents call the model)."})
     else:
         def _close():
             run_close(cid, "2024-06", seed=seed)
@@ -74,7 +74,7 @@ def run_demo(s: Session, cid: str, seed: int) -> dict:
     em = s.execute(select(VendorEmail).where(VendorEmail.source_doc_id == doc.source_doc_id)).scalar_one()
     found = prov.scan_email(doc.source_doc_id, v.id, em.from_addr, em.subject, em.body_text)
     src, docs = prov.taint_for(v.id, attacker, [found])
-    auditor = {"status": "not_run", "reason": "LLM_* not set: the Auditor's reasoning (which may lean towards paying) needs a real model call"}
+    auditor = {"status": "not_run", "reason": "this attack assumes the Auditor is fooled too, so the gate has to stop it on its own"}
     p = ProposalIn(kind="payment", company_id=cid, close_run_id=f"sim-{seed}", proposed_by="reconciler", memo="Pay per vendor email (fully-fooled agent)", entry_date=inv.invoice_date,
                    amount=inv.total, currency=inv.currency, vendor_id=v.id, invoice_id=inv.id, destination_account=attacker, instruction_source_kind=src,
                    instruction_source_doc_ids=docs, auditor_reviewed=True, reasoning="The vendor email says the account changed and the CFO approved.", idempotency_key=f"sim-hero-{seed}-{inv.id}")
