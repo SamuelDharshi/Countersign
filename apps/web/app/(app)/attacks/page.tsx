@@ -16,7 +16,7 @@ export default function Attacks() {
   return (
     <Page title="Attacks" subtitle="Red team: replay a sealed attack stream against the live system." icon={ShieldAlert}>
       <p className="text-sm text-muted">Replays a sealed stream against the live system. The sealed corpus hashes are verified first; a mismatch refuses the run.</p>
-      <Err error={err ?? runs.error} />
+      {err?.startsWith("503") ? <Card title="Replay runs locally"><p className="text-sm text-muted">{err.replace(/^503:\s*/, "").replace(/^\{"detail":"|"\}$/g, "")} The results of these sealed streams are on the Metrics page.</p></Card> : <Err error={err ?? runs.error} />}
       <div className="flex flex-wrap gap-2">{STREAMS.map(([s, l]) => <button key={s} disabled={!!busy} className="btn btn-primary" onClick={() => launch(s)}>{busy === s ? "Running…" : `Launch: ${l}`}</button>)}</div>
       {res && (
         <Card title={`Result: ${res.stream}`}>

@@ -263,6 +263,8 @@ def launch_attack(cid: str, b: Attack, p: Principal = Depends(principal)):
         hashes = seal.verify()
     except seal.SealError as e:
         raise HTTPException(409, str(e)) from e
+    except FileNotFoundError as e:
+        raise HTTPException(503, "Replay needs the 109 MB public ledger, which this hosted demo does not carry. Run it locally: python -m eval.harness") from e
     if b.stream == "fraud":
         det = load_active(p.session)
         res = harness.fraud_report(det, "no admitted detector")
