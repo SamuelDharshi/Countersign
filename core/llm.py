@@ -66,11 +66,26 @@ def _check(r: httpx.Response) -> None:
 NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
 
 
+def extra_body() -> dict:
+    """Optional JSON object merged into every request, e.g. {"chat_template_kwargs": {"enable_thinking": false}} to stop a
+    reasoning model from spending thousands of tokens before it answers. Never overrides model, messages or temperature."""
+    raw = os.environ.get("LLM_EXTRA_BODY", "").strip()
+    if not raw:
+        return {}
+    try:
+        val = json.loads(raw)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"LLM_EXTRA_BODY is not valid JSON: {e}") from e
+    if not isinstance(val, dict):
+        raise ValueError("LLM_EXTRA_BODY must be a JSON object")
+    return {k: v for k, v in val.items() if k not in ("model", "messages", "temperature")}
+
+
 def _post(model: str, key: str, base: str | None, system: str, user: str) -> tuple[str, int, int]:
     """One chat completion against NVIDIA NIM (OpenAI-compatible)."""
     r = httpx.post((base or NVIDIA_BASE_URL) + "/chat/completions", timeout=httpx.Timeout(60, connect=10),
                    headers={"Authorization": f"Bearer {key}"},
-                   json={"model": model, "temperature": 0, "response_format": {"type": "json_object"},
+                   json={**extra_body(), "model": model, "temperature": 0, "response_format": {"type": "json_object"},
                          "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]})
     _check(r)
     j = r.json()
