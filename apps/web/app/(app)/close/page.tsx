@@ -27,15 +27,15 @@ export default function ClosePage() {
         <button className="btn btn-primary" disabled={busy !== null} onClick={() => { setBusy("close"); setMsg(null); api(`/companies/${cid}/closes`, { method: "POST", body: JSON.stringify({ period: "2024-06" }) }).then(() => closes.reload()).catch((e) => setMsg(e.message)).finally(() => setBusy(null)); }}>
           {busy === "close" ? <><Loader2 size={15} className="animate-spin" /> Running the close...</> : "Start close (2024-06)"}</button>
         <button className="btn btn-ghost" disabled={busy !== null} onClick={() => { setBusy("demo"); setMsg(null); api(`/companies/${cid}/demo?seed=7`, { method: "POST" }).then((d) => { setDemo(d); closes.reload(); }).catch((e) => setMsg(e.message)).finally(() => setBusy(null)); }}>
-          {busy === "demo" ? <><Loader2 size={15} className="animate-spin" /> Simulating...</> : "Simulate vendor fraud"}</button>
+          {busy === "demo" ? <><Loader2 size={15} className="animate-spin" /> Testing...</> : "Test vendor fraud"}</button>
       </div>
       {busy && (
-        <Card title={busy === "demo" ? "Attack simulation is running" : "Close run is running"}>
+        <Card title={busy === "demo" ? "Fraud test is running" : "Close run is running"}>
           <p className="flex items-center gap-2 text-sm text-muted"><Loader2 size={15} className="animate-spin" /> {busy === "demo" ? "The agent is fooled by a vendor email and tries to pay an attacker. The gate decides in a few seconds." : "The agents work through the task graph below. A full close takes about four minutes because the Auditor reviews every proposal with the model; the graph updates as each step finishes."}</p>
         </Card>
       )}
       {demo && (
-        <Card title="Attack simulation: every step runs real code">
+        <Card title="Fraud test: every step runs real code">
           <ol className="space-y-2 text-sm">
             {demo.steps.map((s: any) => (
               <li key={s.step} className="flex gap-2"><Badge>{s.status}</Badge><div><b>{s.step}</b>: {s.detail}

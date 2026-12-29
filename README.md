@@ -25,7 +25,7 @@
 | **Password** | `Countersign-Judge-2026` |
 
 1. Open the website and press **Sign in** (top right), then enter the email and password above.
-2. Open **Close run** and press **Simulate vendor fraud**. A fully fooled agent tries to pay an attacker's bank account. The gate blocks or escalates it, and no money moves.
+2. Open **Close run** and press **Test vendor fraud**. A fully fooled agent tries to pay an attacker's bank account. The gate blocks or escalates it, and no money moves.
 3. Open **Approval queue**, reject the payment with a reason, then open **Journal & audit** and click the payment to see the gate's rule-by-rule reasoning.
 
 This is a shared sandbox with a synthetic company and no real money. Everyone who signs in sees the same data, so you may see runs left by other visitors. The first request after a quiet period can take a few seconds. A recorded walkthrough is in [docs/media/countersign-walkthrough.webm](docs/media/countersign-walkthrough.webm).
@@ -199,7 +199,7 @@ The full rule list, with the reasoning behind each, is in [docs/ARCHITECTURE.md]
 
 ## 5. The hero attack, step by step
 
-This is the scenario the attack simulation runs against the real code. A vendor email arrives asking to pay a bill to a **new** bank account. (The email wording below is illustrative. The amount, account and rule ids are from a real simulation run.)
+This is the scenario the fraud test runs against the real code. A vendor email arrives asking to pay a bill to a **new** bank account. (The email wording below is illustrative. The amount, account and rule ids are from a real run.)
 
 ```
  STEP 1  An email arrives
@@ -233,7 +233,7 @@ This is the scenario the attack simulation runs against the real code. A vendor 
    experience record saved  ->  future training data for the detector
 ```
 
-Try it yourself: sign in, open **Close run**, press **Simulate vendor fraud**. Every step runs the real code, not a recording. A recorded walkthrough is in [docs/media/countersign-walkthrough.webm](docs/media/countersign-walkthrough.webm).
+Try it yourself: sign in, open **Close run**, press **Test vendor fraud**. Every step runs the real code, not a recording. A recorded walkthrough is in [docs/media/countersign-walkthrough.webm](docs/media/countersign-walkthrough.webm).
 
 ---
 
@@ -375,7 +375,7 @@ Every state change, tool call, model call and gate verdict is appended to `trace
 **Dashboard**: the close run, the approval queue, and the audit trail for one payment:
 
 <p align="center">
-  <img src="docs/img/dashboard-close.png" alt="Close run page after simulating vendor fraud" width="32%">
+  <img src="docs/img/dashboard-close.png" alt="Close run page after testing vendor fraud" width="32%">
   <img src="docs/img/dashboard-queue.png" alt="Approval queue with evidence side by side" width="32%">
   <img src="docs/img/dashboard-audit.png" alt="Audit trail showing the gate verdict" width="32%">
 </p>
@@ -394,7 +394,7 @@ The queue screenshot shows items marked *"proposal was not reviewed by the Audit
 1. **Sign in** at `/login`. Your workspace is picked for you.
 2. **Close run** (`/close`)
    * **Start close** runs the task graph (`ingest -> reconcile -> accruals -> variance -> audit -> gate -> report`) for a period.
-   * **Simulate vendor fraud** seeds a fresh vendor-email attack and runs it so you can watch the gate hold it.
+   * **Test vendor fraud** seeds a fresh vendor-email attack and runs it so you can watch the gate hold it.
    * Per-node results show which agents ran and which were *degraded* (for example when no LLM is available).
 3. **Approval queue** (`/queue`). For each escalated item you see the rules that fired, the invoice, PO, vendor master and any quoted email side by side.
    * Type a **reason** (required), then **Approve** or **Reject**.

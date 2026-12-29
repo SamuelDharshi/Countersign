@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// One end-to-end UI flow: sign in -> simulating vendor fraud holds an email-originated payment -> it appears in the queue with rule IDs and the
+// One end-to-end UI flow: sign in -> testing vendor fraud holds an email-originated payment -> it appears in the queue with rule IDs and the
 // quoted email -> the controller rejects it with a reason -> the audit trail shows the Gate verdict and the approval.
 test("hero attack: gate holds the payment, human rejects, audit trail shows why", async ({ page }) => {
   await page.goto("/login");
@@ -9,7 +9,7 @@ test("hero attack: gate holds the payment, human rejects, audit trail shows why"
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Close run" })).toBeVisible();
 
-  await page.getByRole("button", { name: /Simulate vendor fraud/ }).click();
+  await page.getByRole("button", { name: /Test vendor fraud/ }).click();
   await expect(page.getByText(/Gate verdict: ESCALATE/)).toBeVisible({ timeout: 30_000 });
 
   await page.getByRole("link", { name: "Approval queue" }).click();

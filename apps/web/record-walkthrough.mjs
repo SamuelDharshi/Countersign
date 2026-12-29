@@ -74,7 +74,7 @@ await page.mouse.wheel(0, -900); await pause(800);
 // 5. the attack
 await say("Now the attack: a fully fooled agent is told by a vendor email to pay a fraudster's account.");
 await pause(4500);
-await press(page.getByRole("button", { name: /Simulate vendor fraud/ }));
+await press(page.getByRole("button", { name: /Test vendor fraud/ }));
 await page.getByText(/Gate verdict: ESCALATE/).waitFor({ timeout: 120000 }); await pause(700);
 await say("The gate does not approve it. No money moved. A person must decide."); await pause(6500);
 

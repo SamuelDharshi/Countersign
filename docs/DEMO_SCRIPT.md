@@ -10,7 +10,7 @@ A recorded run of this script: [media/countersign-walkthrough.webm](media/counte
 |---|---|---|---|
 | 1 | Open the landing page and scroll | "Agents propose. A gate with no AI in it countersigns." | The 3D gate: blocks pass, some are deflected |
 | 2 | Open **Agent marketplace** | "Four agents. None can write the ledger." | Cards with *Proposes*, *Read-only tools* and the lock line |
-| 3 | Sign in, open **Close run**, press **Simulate vendor fraud** | "A vendor emails new bank details. Assume the agent is fooled." | A payment proposal, and *Gate verdict: ESCALATE* |
+| 3 | Sign in, open **Close run**, press **Test vendor fraud** | "A vendor emails new bank details. Assume the agent is fooled." | A payment proposal, and *Gate verdict: ESCALATE* |
 | 4 | Open **Approval queue** | "The gate held it. Look at the rules that fired." | `R-PROV-01`, `R-PROV-02`, the quoted email beside the invoice, PO and vendor master |
 | 5 | Type a reason, press **Reject** | "Reasons are required. Segregation of duties is enforced." | The item leaves the queue |
 | 6 | Open **Journal & audit**, click the payment | "Every verdict is explainable." | Gate verdict, rule ids and the approval with the reason |
