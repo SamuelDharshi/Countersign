@@ -16,6 +16,22 @@
 
 ---
 
+## Try it live
+
+| | |
+|---|---|
+| **Website** | https://countersign.luffyy.tech |
+| **Email** | `judge@countersign.app` |
+| **Password** | `Countersign-Judge-2026` |
+
+1. Open the website and press **Sign in** (top right), then enter the email and password above.
+2. Open **Close run** and press **Simulate vendor fraud**. A fully fooled agent tries to pay an attacker's bank account. The gate blocks or escalates it, and no money moves.
+3. Open **Approval queue**, reject the payment with a reason, then open **Journal & audit** and click the payment to see the gate's rule-by-rule reasoning.
+
+This is a shared sandbox with a synthetic company and no real money. Everyone who signs in sees the same data, so you may see runs left by other visitors. The first request after a quiet period can take a few seconds. A recorded walkthrough is in [docs/media/countersign-walkthrough.webm](docs/media/countersign-walkthrough.webm).
+
+---
+
 ## Contents
 1. [The idea](#1-the-idea)
 2. [How it works](#2-how-it-works)
@@ -473,7 +489,7 @@ Countersign/
 |---|---|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Diagram, the gate rules, what is ours vs a library vs a model |
 | [docs/SETUP.md](docs/SETUP.md) | Run it locally with or without Docker, tests, eval |
-| [docs/DEPLOY.md](docs/DEPLOY.md) | Deploy on Render, with a custom domain |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | How the live site is deployed (Vercel, Neon, Upstash), plus a Render alternative |
 | [docs/EDGE_CASES.md](docs/EDGE_CASES.md) | Timeouts, OCR failure, crashes, conflicting evidence, duplicates |
 | [docs/NEEDS.md](docs/NEEDS.md) | Every key and dataset, what it blocks, the exact error |
 | [docs/HANDOFF.md](docs/HANDOFF.md) | Env vars, accounts, deployment, manual steps, known gaps |
