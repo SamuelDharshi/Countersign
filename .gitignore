@@ -36,3 +36,9 @@ apps/web/walkthrough/
 .vercel
 
 .vercel
+
+# any other env or key file
+.env.*
+!.env.example
+*.pem
+*.key
