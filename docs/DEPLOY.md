@@ -1,3 +1,13 @@
+# How the live site is deployed
+
+The live site runs on free tiers, with no card:
+* **Website** (`apps/web`): Vercel project `countersign`, served at `countersign.luffyy.tech` (DNS: a CNAME to the target Vercel shows for the domain). `API_URL` points at the API project below.
+* **API** (`index.py` + `vercel.json` at the repo root): Vercel project `countersign-api`, deployed with `vercel deploy --prod` from the repo root. `.vercelignore` keeps the large OK ledger out of the upload; the small attack corpus in `data/raw/injection` is included because the simulation reads it. Environment variables: `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `LLM_MODEL`, `LLM_API_KEY`.
+* **Database**: Neon (direct connection, not pooled). **Redis**: Upstash.
+* Close runs use a background thread, which Vercel keeps alive while the dashboard polls. A long idle gap can stop a run mid-way.
+
+The Render and Docker instructions below are an alternative for hosts that run containers.
+
 # Deploy on Render (frontend at countersign.luffyy.tech)
 
 Free plan notes: free web services sleep after idle time (the first request is slow), and a free Postgres database expires after a limited time. Check Render's current limits before relying on them.
