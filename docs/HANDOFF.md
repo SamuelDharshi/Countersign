@@ -6,6 +6,7 @@ Metrics are deliberately not typed here. Every number comes from `make eval` →
 | Name | Purpose | Required? | Example | Where to get it | If missing |
 |---|---|---|---|---|---|
 | `DATABASE_URL` | PostgreSQL for ledger, experience, trace | **Required** (API, CLI, tests) | `postgresql+psycopg://user:pass@host:5432/countersign` (`postgres://` is normalised) | `docker compose up db`, `make db-local`, or Neon/Supabase/Render/Railway | Exit 2 at startup: `Missing required environment variable DATABASE_URL (...)` |
+| `COUNTERSIGN_DATABASE_URL` | Optional override of `DATABASE_URL` | Hosts that fill and lock `DATABASE_URL` with their own database (blitz.cloud) | unset | your Postgres, e.g. Neon (direct, not pooled) | When set it wins over `DATABASE_URL` |
 | `REDIS_URL` | Queue + distributed locks | **Required** by the API | `redis://localhost:6379/0` | `docker compose up redis`, Upstash, Redis Cloud, Render Key Value | Missing: named error. Unreachable: `Cannot reach Redis at REDIS_URL: ...` |
 | `JWT_SECRET` | Signs auth tokens | **Required** by the API | 32+ random bytes | `python -c "import secrets;print(secrets.token_urlsafe(32))"` | Named error; docker compose refuses to start |
 | `LLM_MODEL` | Pinned model id (temperature 0) | Required for agents | `nvidia/nemotron-3.5-lightning-30b-a3b` | `GET https://integrate.api.nvidia.com/v1/models` | same |
