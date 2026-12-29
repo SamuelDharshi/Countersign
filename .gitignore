@@ -31,3 +31,8 @@ apps/web/walkthrough/
 # deploy secrets (never commit)
 .env.deploy
 .env.render
+
+# vercel link
+.vercel
+
+.vercel

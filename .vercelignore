@@ -1,0 +1,15 @@
+.venv
+.pgdata
+.tools
+.git
+node_modules
+apps/web
+docs/media
+docs/img
+data/raw/ok_gl
+data/synthetic
+tests
+**/__pycache__
+.env
+.env.*
+*.webm
