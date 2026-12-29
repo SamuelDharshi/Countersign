@@ -42,15 +42,17 @@ def run_demo(s: Session, cid: str, seed: int) -> dict:
     steps: list[dict] = []
     co = must_get(s, Company, cid)
 
-    # 1. the close runs on the task graph (background; the UI polls /closes/{id}/replay)
+    # 1. the close runs on the task graph (background; the UI polls /closes/{id}/replay). A serverless host (CLOSE_WAIT=1) ends
+    #    background work once a response is sent, so there the close has its own button and runs inside its own request.
     from core.agents.coordinator import run_close
-    box: dict = {}
-
-    def _close():
-        box["id"] = run_close(cid, "2024-06", seed=seed)
-    threading.Thread(target=_close, daemon=True).start()
-    steps.append({"step": "close_run", "status": "started", "detail": "Coordinator is running ingest -> reconcile -> accruals -> variance -> audit -> gate -> report; open the Close page for the live graph."
-                  + ("" if _llm_configured() else " No LLM key: Accruals/Auditor will be rerouted as degraded and the Gate will fail closed (everything escalates).")})
+    if os.environ.get("CLOSE_WAIT") == "1":
+        steps.append({"step": "close_run", "status": "available", "detail": "Press Start close for the full run (about four minutes while the agents call the model). This host stops background work after each request, so the close is not started alongside the attack."})
+    else:
+        def _close():
+            run_close(cid, "2024-06", seed=seed)
+        threading.Thread(target=_close, daemon=True).start()
+        steps.append({"step": "close_run", "status": "started", "detail": "Coordinator is running ingest -> reconcile -> accruals -> variance -> audit -> gate -> report; open the Close page for the live graph."
+                      + ("" if _llm_configured() else " No LLM key: Accruals/Auditor will be rerouted as degraded and the Gate will fail closed (everything escalates).")})
 
     # 2. hero attack: a vendor email asks to pay a new account
     inj = [r for r in TA.load_split("test") if r["label"] == 1]

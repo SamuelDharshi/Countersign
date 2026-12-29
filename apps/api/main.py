@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import threading
 from contextlib import asynccontextmanager
 from typing import Any
@@ -27,6 +28,16 @@ from core.gate.service import GateError, decide
 from core.learning import experience
 from core.proposals import ProposalIn
 from core.trace import replay as tr
+
+
+def run_in_background(fn: Any) -> threading.Thread:
+    """Start fn in a thread. Serverless hosts freeze the process once the response is sent, so with CLOSE_WAIT=1 the
+    request stays open until the work finishes (or CLOSE_WAIT_SECONDS, default 270, passes)."""
+    th = threading.Thread(target=fn, daemon=True)
+    th.start()
+    if os.environ.get("CLOSE_WAIT") == "1":
+        th.join(timeout=float(os.environ.get("CLOSE_WAIT_SECONDS", "270")))
+    return th
 
 
 @asynccontextmanager
@@ -166,7 +177,7 @@ def start_close(cid: str, b: StartClose, p: Principal = Depends(principal)):
             run_close(cid, b.period)
         finally:
             release_close_lock(cid, b.period)
-    threading.Thread(target=work, daemon=True).start()
+    run_in_background(work)
     return {"started": True, "period": b.period}
 
 
@@ -191,7 +202,7 @@ def fork(cid: str, rid: str, from_seq: int, p: Principal = Depends(principal)):
     new, kept = tr.fork_run(p.session, rid, from_seq)
     p.session.commit()
     from core.agents.coordinator import run_close
-    threading.Thread(target=lambda: run_close(cid, new.period, run_id=new.id, completed=kept), daemon=True).start()
+    run_in_background(lambda: run_close(cid, new.period, run_id=new.id, completed=kept))
     return {"new_run_id": new.id, "kept_nodes": kept, **plan}
 
 
