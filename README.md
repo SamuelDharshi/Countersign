@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/logo.svg" alt="Countersign" width="300">
+  <img src="docs/img/logo.png" alt="Countersign" width="120">
 </p>
 
 <h3 align="center">Agents propose. The gate countersigns.</h3>

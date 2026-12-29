@@ -11,7 +11,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-num" })
 export const metadata: Metadata = {
   title: "Countersign",
   description: "A month-end close run by agents. Nothing moves until a deterministic gate countersigns it.",
-  icons: { icon: "/logo-mark.svg" },
+  icons: { icon: "/logo-mark.png" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
