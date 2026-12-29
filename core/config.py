@@ -120,6 +120,17 @@ def apply_database_override() -> None:
     override = os.environ.get("COUNTERSIGN_DATABASE_URL", "").strip()
     if override:
         os.environ["DATABASE_URL"] = override
+    _report_database_host(bool(override))
+
+
+def _report_database_host(overridden: bool) -> None:
+    """One log line naming which variable supplied the database and its host (never the user, password or path)."""
+    from urllib.parse import urlparse
+
+    url = os.environ.get("DATABASE_URL", "").strip()
+    host = urlparse(url).hostname if url else None
+    print(f"config: database host={host or 'unset'} source={'COUNTERSIGN_DATABASE_URL' if overridden else 'DATABASE_URL'}",
+          file=sys.stderr, flush=True)
 
 
 load_dotenv()
