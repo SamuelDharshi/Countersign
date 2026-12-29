@@ -27,3 +27,7 @@ apps/web/walkthrough/
 .api_demo.log
 .web_build.log
 .web_run.log
+
+# deploy secrets (never commit)
+.env.deploy
+.env.render
