@@ -10,6 +10,8 @@ Metrics are deliberately not typed here. Every number comes from `make eval` →
 | `REDIS_URL` | Queue + distributed locks | **Required** by the API | `redis://localhost:6379/0` | `docker compose up redis`, Upstash, Redis Cloud, Render Key Value | Missing: named error. Unreachable: `Cannot reach Redis at REDIS_URL: ...` |
 | `JWT_SECRET` | Signs auth tokens | **Required** by the API | 32+ random bytes | `python -c "import secrets;print(secrets.token_urlsafe(32))"` | Named error; docker compose refuses to start |
 | `LLM_MODEL` | Pinned model id (temperature 0) | Required for agents | `nvidia/nemotron-3.5-lightning-30b-a3b` | `GET https://integrate.api.nvidia.com/v1/models` | same |
+| `LLM_EXTRA_BODY` | Optional JSON merged into each model request | Reasoning models that think for thousands of tokens | unset | e.g. `{"chat_template_kwargs":{"enable_thinking":false}}` for nemotron-3.5-lightning | Never overrides model, messages or temperature |
+| `CLOSE_WAIT` | `1` keeps a close-run request open until the run ends | Serverless hosts (Vercel) that freeze background threads | unset | set `1` there | `CLOSE_WAIT_SECONDS` (default 270) caps the wait |
 | `LLM_API_KEY` | NVIDIA key | Required for agents | `nvapi-...` | https://build.nvidia.com | same |
 | `LLM_BASE_URL` | NVIDIA NIM endpoint | Optional | `https://integrate.api.nvidia.com/v1` | build.nvidia.com | Defaults to NVIDIA NIM |
 | `LLM_PRICE_IN_PER_MTOK`, `LLM_PRICE_OUT_PER_MTOK` | USD per million tokens, for cost-per-close | Optional | from the pricing page | provider pricing page | Cost is `null` and the dashboard says so (never estimated) |

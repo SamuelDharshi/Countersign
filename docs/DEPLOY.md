@@ -2,9 +2,9 @@
 
 The live site runs on free tiers, with no card:
 * **Website** (`apps/web`): Vercel project `countersign`, served at `countersign.luffyy.tech` (DNS: a CNAME to the target Vercel shows for the domain). `API_URL` points at the API project below.
-* **API** (`index.py` + `vercel.json` at the repo root): Vercel project `countersign-api`, deployed with `vercel deploy --prod` from the repo root. `.vercelignore` keeps the large OK ledger out of the upload; the small attack corpus in `data/raw/injection` is included because the simulation reads it. Environment variables: `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `LLM_MODEL`, `LLM_API_KEY`.
+* **API** (`index.py` + `vercel.json` at the repo root): Vercel project `countersign-api`, deployed with `vercel deploy --prod` from the repo root. `.vercelignore` keeps the large OK ledger out of the upload; the small attack corpus in `data/raw/injection` is included because the simulation reads it. Environment variables: `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_EXTRA_BODY` (turns off model thinking), `CLOSE_WAIT=1`, `CLOSE_WAIT_SECONDS`. `vercel.json` pins the function to `iad1`, next to the Neon database.
 * **Database**: Neon (direct connection, not pooled). **Redis**: Upstash.
-* Close runs use a background thread, which Vercel keeps alive while the dashboard polls. A long idle gap can stop a run mid-way.
+* Vercel stops background threads once a response is sent, so with `CLOSE_WAIT=1` a close-run request stays open until the run ends (about four minutes with the Auditor reviewing every proposal). The vendor-fraud simulation therefore does not start a close; the Close page has its own **Start close** button.
 
 The Render and Docker instructions below are an alternative for hosts that run containers.
 
