@@ -55,6 +55,7 @@ export default function Nav() {
           </nav>
           <div className="ml-auto flex items-center gap-2.5 font-sub text-sm">
             {co && <span className="rounded-lg border border-line bg-white px-2.5 py-1 text-paper"><span className="max-w-40 truncate align-bottom inline-block">{co.name}</span> <span className="text-muted">· {co.role}</span></span>}
+            {co?.synthetic && <span title="Built on a public ledger; all vendors and documents are fictional. Payments are sandbox only." className="rounded-lg bg-amber-50 px-2 py-1 text-xs text-amber-800">Synthetic data</span>}
             {companies.length > 1 && (
               <select className="rounded-lg border border-line bg-white px-1.5 py-1" value={cid ?? ""} onChange={(e) => { setCompany(e.target.value); location.reload(); }}>
                 {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -63,7 +64,6 @@ export default function Nav() {
             <button className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-muted hover:bg-ink-3 hover:text-paper" onClick={() => { setToken(null); router.replace("/login"); }}><LogOut size={15} />Sign out</button>
           </div>
         </div>
-        {co?.synthetic && <p className="mt-1.5 border-t border-line pt-1.5 text-center font-sub text-xs text-amber-800">This company is SYNTHETIC: built on a public ledger; all vendors and documents are fictional. Payments are sandbox only.</p>}
       </div>
     </header>
   );
