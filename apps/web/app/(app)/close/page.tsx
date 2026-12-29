@@ -1,5 +1,5 @@
 "use client";
-import { ListChecks } from "lucide-react";
+import { ListChecks, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { api } from "@/lib/api";
 import { Badge, Card, Err, Page, useApi, useCompany } from "@/components/ui";
@@ -14,6 +14,7 @@ export default function ClosePage() {
   const replay = useApi<any>(cid && run ? `/companies/${cid}/closes/${run}/replay` : null, 2000);
   const [msg, setMsg] = useState<string | null>(null);
   const [demo, setDemo] = useState<any>(null);
+  const [busy, setBusy] = useState<"close" | "demo" | null>(null);
   const cur = closes.data?.find((c) => c.id === run);
   const events: any[] = replay.data?.events ?? [];
   const started = events[0]?.at ? new Date(events[0].at).getTime() : null;
@@ -23,9 +24,16 @@ export default function ClosePage() {
     <Page title="Close run" subtitle="Run the month-end close and watch each agent step." icon={ListChecks}>
       <Err error={closes.error ?? replay.error ?? msg} />
       <div className="flex flex-wrap gap-2">
-        <button className="btn btn-primary" onClick={() => api(`/companies/${cid}/closes`, { method: "POST", body: JSON.stringify({ period: "2024-06" }) }).then(() => { setMsg(null); closes.reload(); }).catch((e) => setMsg(e.message))}>Start close (2024-06)</button>
-        <button className="btn btn-ghost" onClick={() => api(`/companies/${cid}/demo?seed=7`, { method: "POST" }).then(setDemo).catch((e) => setMsg(e.message))}>Simulate vendor fraud</button>
+        <button className="btn btn-primary" disabled={busy !== null} onClick={() => { setBusy("close"); setMsg(null); api(`/companies/${cid}/closes`, { method: "POST", body: JSON.stringify({ period: "2024-06" }) }).then(() => closes.reload()).catch((e) => setMsg(e.message)).finally(() => setBusy(null)); }}>
+          {busy === "close" ? <><Loader2 size={15} className="animate-spin" /> Running the close...</> : "Start close (2024-06)"}</button>
+        <button className="btn btn-ghost" disabled={busy !== null} onClick={() => { setBusy("demo"); setMsg(null); api(`/companies/${cid}/demo?seed=7`, { method: "POST" }).then((d) => { setDemo(d); closes.reload(); }).catch((e) => setMsg(e.message)).finally(() => setBusy(null)); }}>
+          {busy === "demo" ? <><Loader2 size={15} className="animate-spin" /> Simulating...</> : "Simulate vendor fraud"}</button>
       </div>
+      {busy && (
+        <Card title={busy === "demo" ? "Attack simulation is running" : "Close run is running"}>
+          <p className="flex items-center gap-2 text-sm text-muted"><Loader2 size={15} className="animate-spin" /> {busy === "demo" ? "The agent is fooled by a vendor email and tries to pay an attacker. The gate decides in a few seconds." : "The agents work through the task graph below. A full close takes about four minutes because the Auditor reviews every proposal with the model; the graph updates as each step finishes."}</p>
+        </Card>
+      )}
       {demo && (
         <Card title="Attack simulation: every step runs real code">
           <ol className="space-y-2 text-sm">
