@@ -115,4 +115,12 @@ def database_url() -> str:
     return url
 
 
+def apply_database_override() -> None:
+    """Some hosts fill and lock DATABASE_URL with their own database. COUNTERSIGN_DATABASE_URL, when set, wins over it."""
+    override = os.environ.get("COUNTERSIGN_DATABASE_URL", "").strip()
+    if override:
+        os.environ["DATABASE_URL"] = override
+
+
 load_dotenv()
+apply_database_override()
