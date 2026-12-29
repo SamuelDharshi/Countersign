@@ -28,7 +28,7 @@
 2. Open **Close run** and press **Test vendor fraud**. A fully fooled agent tries to pay an attacker's bank account. The gate blocks or escalates it, and no money moves.
 3. Open **Approval queue**, reject the payment with a reason, then open **Journal & audit** and click the payment to see the gate's rule-by-rule reasoning.
 
-This is a shared sandbox with a synthetic company and no real money. Everyone who signs in sees the same data, so you may see runs left by other visitors. The first request after a quiet period can take a few seconds. A recorded walkthrough is in [docs/media/countersign-walkthrough.webm](docs/media/countersign-walkthrough.webm).
+This is a shared sandbox with a synthetic company and no real money. Everyone who signs in sees the same data, so you may see runs left by other visitors. The first request after a quiet period can take a few seconds.
 
 ---
 
@@ -233,7 +233,7 @@ This is the scenario the fraud test runs against the real code. A vendor email a
    experience record saved  ->  future training data for the detector
 ```
 
-Try it yourself: sign in, open **Close run**, press **Test vendor fraud**. Every step runs the real code, not a recording. A recorded walkthrough is in [docs/media/countersign-walkthrough.webm](docs/media/countersign-walkthrough.webm).
+Try it yourself: sign in, open **Close run**, press **Test vendor fraud**. Every step runs the real code, not a recording.
 
 ---
 

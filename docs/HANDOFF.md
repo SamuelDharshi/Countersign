@@ -69,7 +69,7 @@ Full steps in [SETUP.md](SETUP.md). Short form: `cp .env.example .env` → `dock
 4. Run with a real LLM: `make integration` (LLM, Redis, OCR tests), then `make eval` for the full set, including LLM baselines (currently `not_run`), then commit the new `eval/reports/*`. Quote numbers only from them.
 5. Run `python -m core.learning.pipeline` with the real expander/service of your choice; the admission outcome (admit or reject, with reasons) is logged either way.
 6. Run the Playwright e2e against the deployed stack.
-7. Record the walkthrough (a recording is in docs/media; re-record or replace it. Simulate vendor fraud: attack email → Gate escalation → human queue → audit trail → replay).
+7. Record the walkthrough (follow docs/DEMO_SCRIPT.md; Test vendor fraud: attack email → Gate escalation → human queue → audit trail → replay).
 8. Test in a fresh browser/profile with a fresh login. Build the Docker images once (`docker compose build`): they have not been built here.
 
 ## 8. Known gaps and risks

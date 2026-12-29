@@ -2,8 +2,6 @@
 
 Goal: show that an attack reaches the agents but never reaches the ledger, and that every step can be audited.
 
-A recorded run of this script: [media/countersign-walkthrough.webm](media/countersign-walkthrough.webm), recorded by `apps/web/record-walkthrough.mjs` against the live deployment (see [DEPLOY.md](DEPLOY.md)). It covers sign-in, the close run, the vendor-fraud simulation, the human rejection, the audit trail, traces and metrics. It does not cover the learning step, a second round, or cost per close.
-
 **Before you start:** API, web, Postgres and Redis are running, a user exists, and you are signed out. See [SETUP.md](SETUP.md).
 
 | # | Do | Say | What the viewer should see |
