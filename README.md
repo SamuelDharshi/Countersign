@@ -233,7 +233,7 @@ This is the scenario the fraud test runs against the real code. A vendor email a
    experience record saved  ->  future training data for the detector
 ```
 
-Try it yourself: sign in, open **Close run**, press **Test vendor fraud**. Every step runs the real code, not a recording.
+Try it yourself: sign in, open **Close run**, press **Test vendor fraud**. Every step runs the real code, not a recording. A recorded demo is in [docs/media/countersign-demo.webm](docs/media/countersign-demo.webm).
 
 ---
 
